@@ -1,0 +1,18 @@
+import { Link } from 'wouter';
+
+const policyCopy = {
+  terms: { label: 'Reference / Terms', title: 'Terms of service', intro: 'These terms govern use of the Rootbox ingestion console and the services connected to it.', sections: [['Use of the service', 'Rootbox is provided to teams for controlled file ingestion, classification, and retrieval. You are responsible for the files your team submits and for maintaining access controls around your workspace.'], ['Your content', 'You retain ownership of files and metadata submitted to Rootbox. You grant the service permission to process that content only as needed to provide ingestion, indexing, search, and operational reporting.'], ['Availability', 'We work to keep the service available and to preserve processing state. Simulated local processing is provided for evaluation and does not represent a production service-level commitment.'], ['Acceptable use', 'Do not submit content you are not authorized to process. Do not attempt to interfere with workers, bypass access controls, or use the service to distribute malicious files.'], ['Changes', 'We may update these terms when the service changes. The current version is effective from 18 June 2024.']] },
+  privacy: { label: 'Reference / Privacy', title: 'Privacy policy', intro: 'This policy describes what Rootbox records while teams move files through the ingestion console.', sections: [['Data we process', 'Rootbox processes file names, file contents, file types, sizes, timestamps, extracted text, and tags supplied or generated during ingestion. Workspace activity may include user and worker identifiers.'], ['Why we process it', 'We use this information to ingest files, generate searchable indexes, apply operational tags, report queue health, troubleshoot failures, and protect the service.'], ['Retention', 'Processed content and indexes remain available according to your workspace retention settings. Operational event records are retained only as long as needed for reliability and audit review.'], ['Access', 'Workspace members with appropriate permissions can search processed files and review pipeline activity. We do not sell workspace content or use it for advertising.'], ['Contact', 'For questions about this policy or a data request, contact the workspace administrator who manages your Rootbox account.']] },
+};
+
+export default function PolicyPage({ kind }: { kind: 'terms' | 'privacy' }) {
+  const copy = policyCopy[kind];
+  return (
+    <div className="mx-auto max-w-3xl reveal">
+      <div className="mb-8 border-b border-border pb-5"><div className="mb-2 text-[10px] font-semibold uppercase tracking-[.18em] text-primary">{copy.label}</div><h1 className="m-0 text-[30px] font-semibold tracking-[-.03em]">{copy.title}</h1><p className="mt-3 max-w-xl text-[13px] leading-6 text-muted-foreground">{copy.intro}</p></div>
+      <div className="mb-8 flex items-center justify-between border-b border-border pb-4 font-mono-data text-[10px] text-muted-foreground"><span>Effective 18 Jun 2024</span><Link href="/" className="text-primary underline underline-offset-4" data-testid="link-back-console">Return to console</Link></div>
+      <div className="space-y-8">{copy.sections.map(([heading, body], index) => <section key={heading} className="grid gap-3 sm:grid-cols-[150px_1fr]"><div className="font-mono-data text-[10px] text-primary">{String(index + 1).padStart(2, '0')}</div><div><h2 className="m-0 text-[15px] font-semibold">{heading}</h2><p className="mt-2 text-[13px] leading-6 text-muted-foreground">{body}</p></div></section>)}</div>
+      <div className="mt-12 border-t border-border pt-4 text-[11px] text-muted-foreground">Rootbox operations documentation · Version 1.0</div>
+    </div>
+  );
+}
