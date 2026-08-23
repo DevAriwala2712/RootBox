@@ -113,10 +113,12 @@
     @apply font-sans antialiased bg-background text-foreground;
     margin: 0;
     min-width: 320px;
+    transition: background-color .2s ease, color .2s ease;
   }
   button, input, select { font: inherit; }
   button, a, input, select { outline: none; }
   :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+  option { background: hsl(var(--card)); color: hsl(var(--card-foreground)); }
 }
 
 @layer utilities {
@@ -125,11 +127,19 @@
   .panel-rule { border-top: 1px solid hsl(var(--border)); }
   .app-backdrop {
     background: linear-gradient(135deg, hsl(226 52% 97%) 0%, hsl(245 61% 96%) 45%, hsl(19 65% 96%) 100%);
+    transition: background .2s ease;
+  }
+  .dark .app-backdrop {
+    background: linear-gradient(135deg, hsl(239 23% 11%) 0%, hsl(247 27% 14%) 48%, hsl(252 24% 12%) 100%);
   }
   .glass-shell {
     background: hsl(var(--card) / .78);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
+    transition: background-color .2s ease, border-color .2s ease;
+  }
+  .dark .glass-shell {
+    background: hsl(var(--card) / .9);
   }
   .console-card {
     box-shadow: 0 10px 32px hsl(238 40% 32% / .07);
@@ -140,6 +150,9 @@
     box-shadow: 0 14px 36px hsl(238 40% 32% / .13);
   }
   .accent-glow { box-shadow: 0 0 0 4px hsl(var(--primary) / .1), 0 8px 22px hsl(var(--primary) / .18); }
+  .dark .console-card { box-shadow: 0 10px 32px hsl(0 0% 0% / .28); }
+  .dark .console-card:hover { box-shadow: 0 14px 36px hsl(0 0% 0% / .38); }
+  .dark .accent-glow { box-shadow: 0 0 0 4px hsl(var(--primary) / .13), 0 8px 22px hsl(0 0% 0% / .4); }
   .skeleton {
     background: hsl(var(--muted));
     animation: pulse-opacity 1.4s ease-in-out infinite;

@@ -26,7 +26,7 @@ export function RootboxShell({ children }: { children: ReactNode }) {
     <div className="app-backdrop min-h-[100dvh] text-foreground">
       <header className="glass-shell sticky top-0 z-10 flex min-h-14 items-center justify-between border-b border-border px-5 md:px-8">
         <Link href="/" className="flex items-center gap-3 text-foreground no-underline" data-testid="link-brand">
-          <span className="accent-glow flex h-7 w-7 items-center justify-center rounded-[9px] border border-primary bg-white text-[10px] font-semibold tracking-[-.08em] text-primary" aria-hidden="true">RB</span>
+          <span className="accent-glow flex h-7 w-7 items-center justify-center rounded-[9px] border border-primary bg-card text-[10px] font-semibold tracking-[-.08em] text-primary" aria-hidden="true">RB</span>
           <span className="text-[15px] font-semibold tracking-[.13em]">ROOTBOX</span>
           <span className="hidden border-l border-border pl-3 text-[11px] uppercase tracking-[.14em] text-muted-foreground sm:block">Ingestion console</span>
         </Link>
