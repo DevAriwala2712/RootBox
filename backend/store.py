@@ -109,11 +109,11 @@ class FileStore:
             digest = None if error else result.get("sha256")
             if digest:
                 conn.execute(
-                    """INSERT INTO content_blobs (owner_id, sha256, object_key, size)
-                       VALUES (%s, %s, %s, %s) ON CONFLICT (owner_id, sha256) DO NOTHING""",
-                    (owner["owner_id"], digest, owner["object_key"], owner["size"]),
+                    """INSERT INTO content_blobs (owner_id, sha256, object_key, size, source_etag)
+                       VALUES (%s, %s, %s, %s, %s) ON CONFLICT (owner_id, sha256) DO NOTHING""",
+                    (owner["owner_id"], digest, owner["object_key"], owner["size"], result.get("source_etag")),
                 )
-            return conn.execute(
+            updated = conn.execute(
                 """UPDATE files
                 SET content_sha256 = %s, status = %s, detected_type = %s, tags = %s, extracted_text = %s,
                     preview_key = %s, extracted_metadata = %s, processing_note = %s, processing_error = %s,
@@ -125,6 +125,39 @@ class FileStore:
                     error, row["id"], row["attempt_id"],
                 ),
             ).rowcount == 1
+            if updated and digest and result.get("source_etag"):
+                conn.execute(
+                    """INSERT INTO duplicate_cleanup (file_id, source_etag)
+                       SELECT %s, %s FROM content_blobs
+                       WHERE owner_id = %s AND sha256 = %s AND object_key <> %s
+                       ON CONFLICT (file_id) DO NOTHING""",
+                    (row["id"], result["source_etag"], owner["owner_id"], digest, owner["object_key"]),
+                )
+            return updated
+
+    def dispatch_duplicate_cleanup(self, remove_duplicate):
+        with self.connect() as conn:
+            pending = conn.execute(
+                """SELECT c.file_id, c.source_etag, f.object_key, f.size, f.content_sha256,
+                          b.object_key AS canonical_key, b.source_etag AS canonical_etag
+                   FROM duplicate_cleanup c
+                   JOIN files f ON f.id = c.file_id AND f.status = 'done'
+                   JOIN content_blobs b ON b.owner_id = f.owner_id AND b.sha256 = f.content_sha256
+                   WHERE c.reclaimed_at IS NULL AND c.eligible_at <= clock_timestamp()
+                     AND f.object_key <> b.object_key
+                   ORDER BY c.eligible_at, c.file_id LIMIT 1 FOR UPDATE OF c SKIP LOCKED"""
+            ).fetchone()
+            if pending is None:
+                return False
+            # A crash after S3 deletion leaves the row pending for an idempotent retry.
+            if remove_duplicate(pending):
+                conn.execute("UPDATE duplicate_cleanup SET reclaimed_at = now() WHERE file_id = %s", (pending["file_id"],))
+            else:
+                conn.execute(
+                    "UPDATE duplicate_cleanup SET eligible_at = now() + interval '5 minutes' WHERE file_id = %s",
+                    (pending["file_id"],),
+                )
+            return True
 
     def release(self, row):
         with self.connect() as conn:

@@ -4,7 +4,7 @@ Rootbox is a queue-driven file ingestion and classification system built by Team
 
 ## Demo deployment
 
-The demonstrated setup uses real S3 and SQS in AWS Mumbai (`ap-south-1`). The React UI, FastAPI API, Python worker, and PostgreSQL run on the demonstration Mac. Terraform defines the AWS ingestion resources. Separate Terraform modules describe Fargate services and autoscaling for a future hosted setup.
+The demonstrated setup uses real S3 and SQS in AWS Mumbai (`ap-south-1`). The React UI, FastAPI API, Python worker, and PostgreSQL run on the demonstration Mac. Terraform defines the AWS ingestion resources and the hosted stack. The [hosted deployment guide](docs/HOSTED_DEPLOYMENT.md) covers Amplify, HTTPS API Gateway, Fargate, RDS, Cognito, and the benchmark procedure.
 
 The live demo showed upload completion, searchable extracted content, tags, and a reporting worker. A fixed-worker run processed all 12 synthetic TXT, JSON, and CSV files. The submission includes raw run data and the corpus used to generate it.
 
@@ -21,7 +21,7 @@ pip install -r backend/requirements.txt
 
 Configure `ROOTBOX_DATABASE_URL`, `AWS_PROFILE`, `AWS_DEFAULT_REGION`, `ROOTBOX_BUCKET`, and `ROOTBOX_QUEUE_URL` in both backend terminals. Use a local development token in `ROOTBOX_DEV_TOKEN`, or configure the Cognito issuer and client ID for JWT validation. AWS browser login users may need `pip install 'boto3[crt]'`. Keep credentials and tokens outside version control.
 
-Apply the four migrations and run the API, worker, and frontend in three terminals.
+Apply the database migrations and run the API, worker, and frontend in three terminals.
 
 ```sh
 python -m backend.migrate
@@ -56,4 +56,4 @@ Read the [live setup guide](docs/LIVE_SETUP.md) for AWS permissions, Terraform, 
 | `scripts/` | Live smoke test and benchmark runner |
 | `docs/` | Proposal, implementation plan, and deployment guide |
 
-The database identifies same-account duplicates by SHA-256 and serves an authorized canonical download. Original S3 objects are retained. The audited submission excludes credentials, Terraform state, runtime data, and installed dependencies.
+The database identifies same-account duplicates by SHA-256 and serves an authorized canonical download. When enabled on an unversioned bucket, the worker verifies the canonical copy and reclaims redundant objects after the upload URL expires. The audited submission excludes credentials, Terraform state, runtime data, and installed dependencies.

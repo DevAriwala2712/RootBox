@@ -3,6 +3,7 @@ from urllib.parse import urlparse
 from zipfile import ZipFile
 
 import boto3
+import pytest
 from botocore.config import Config
 from PIL import Image
 
@@ -50,7 +51,6 @@ def test_s3_notification_processes_file_before_browser_completion(service):
 
 def test_classification_handles_corrupt_documents_and_unsupported_binary(tmp_path):
     from backend.extract import extract
-    import pytest
     from backend.extract import InvalidFile
 
     source = tmp_path / "content"
@@ -112,3 +112,60 @@ def test_word_preview_uses_document_content(tmp_path):
     assert result["type"] == "Document"
     assert result["text"] == "Research notes from the field"
     assert "research" in result["tags"]
+
+
+def test_duplicate_storage_is_reclaimed_after_presigned_upload_expires(service):
+    client, headers, s3, store, owner = service
+    worker = create_worker(s3, store)
+    payload = b"Identical invoice bytes for both uploads"
+    batch = client.post("/v1/uploads", headers=headers, json={"files": [
+        {"name": name, "size": len(payload)} for name in ("invoice-a.txt", "invoice-b.txt")
+    ]}).json()
+    rows = [store.get(owner, item["file"]["id"]) for item in batch["uploads"]]
+    for row in rows:
+        s3.put_object(Bucket=worker.objects.bucket, Key=row["object_key"], Body=payload)
+    for _ in range(5):
+        if not worker.run_once(wait=0):
+            break
+
+    results = [store.get(owner, row["id"]) for row in rows]
+    duplicate = next(row for row in results if row["duplicate"])
+    canonical = next(row for row in results if not row["duplicate"])
+    assert duplicate["download_key"] == canonical["object_key"]
+    assert not store.dispatch_duplicate_cleanup(worker.objects.remove_duplicate)
+    assert worker.objects.head(duplicate["object_key"]) is not None
+
+    with store.connect() as conn:
+        conn.execute("UPDATE duplicate_cleanup SET eligible_at = now() - interval '1 second'")
+    assert store.dispatch_duplicate_cleanup(worker.objects.remove_duplicate)
+    assert worker.objects.head(canonical["object_key"])["ContentLength"] == len(payload)
+    assert worker.objects.head(duplicate["object_key"]) is None
+    assert not store.dispatch_duplicate_cleanup(worker.objects.remove_duplicate)
+    assert len(store.library(owner, 10, None, "", None, None, "name", "asc")) == 2
+
+    url = client.get(f"/v1/files/{duplicate['id']}/download", headers=headers).json()["url"]
+    assert urlparse(url).path.endswith(canonical["object_key"])
+    assert worker.run_once(wait=0) == 0
+
+
+def test_cleanup_defers_when_canonical_object_is_missing(service):
+    client, headers, s3, store, owner = service
+    worker = create_worker(s3, store)
+    payload = b"Rootbox canonical copy verification"
+    batch = client.post("/v1/uploads", headers=headers, json={"files": [
+        {"name": name, "size": len(payload)} for name in ("first.txt", "second.txt")
+    ]}).json()
+    rows = [store.get(owner, item["file"]["id"]) for item in batch["uploads"]]
+    for row in rows:
+        s3.put_object(Bucket=worker.objects.bucket, Key=row["object_key"], Body=payload)
+    for _ in range(5):
+        if not worker.run_once(wait=0):
+            break
+    duplicate = next(row for row in (store.get(owner, item["id"]) for item in rows) if row["duplicate"])
+    s3.delete_object(Bucket=worker.objects.bucket, Key=duplicate["download_key"])
+
+    with store.connect() as conn:
+        conn.execute("UPDATE duplicate_cleanup SET eligible_at = now() - interval '1 second'")
+    assert store.dispatch_duplicate_cleanup(worker.objects.remove_duplicate)
+    assert worker.objects.head(duplicate["object_key"]) is not None
+    assert not store.dispatch_duplicate_cleanup(worker.objects.remove_duplicate)

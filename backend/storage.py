@@ -1,5 +1,7 @@
 from contextlib import closing
 from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from botocore.exceptions import ClientError
 
@@ -50,6 +52,33 @@ class ObjectStore:
         if written != size:
             raise OSError("Object download did not match its verified size.")
         return digest.hexdigest()
+
+    def remove_duplicate(self, row):
+        canonical = self.head(row["canonical_key"])
+        if canonical is None or canonical["ContentLength"] != row["size"]:
+            return False
+        etag = canonical["ETag"]
+        if row["canonical_etag"]:
+            if etag != row["canonical_etag"]:
+                return False
+        else:
+            # Blobs recorded before the ETag migration need a byte-level check.
+            with TemporaryDirectory(prefix="rootbox-canonical-") as temp:
+                digest = self.download(row["canonical_key"], etag, row["size"], Path(temp) / "canonical")
+            if digest != row["content_sha256"]:
+                return False
+        duplicate = self.head(row["object_key"])
+        if duplicate is None:
+            return True
+        if duplicate["ETag"] != row["source_etag"]:
+            return False
+        try:
+            self.client.delete_object(Bucket=self.bucket, Key=row["object_key"], IfMatch=row["source_etag"])
+        except ClientError as exc:
+            if exc.response["Error"]["Code"] in {"412", "PreconditionFailed", "ConditionalRequestConflict"}:
+                return False
+            raise
+        return True
 
     def put_thumbnail(self, key, source):
         with source.open("rb") as body:

@@ -39,11 +39,12 @@ def event_keys(body, bucket):
 
 
 class Worker:
-    def __init__(self, store, objects, sqs, queue):
+    def __init__(self, store, objects, sqs, queue, *, reclaim_duplicates=False):
         self.store = store
         self.objects = objects
         self.sqs = sqs
         self.queue = queue
+        self.reclaim_duplicates = reclaim_duplicates
         self.id = uuid4()
 
     def classify(self, row, head):
@@ -89,6 +90,8 @@ class Worker:
                 self.classify(row, head) if head["ContentLength"] == row["size"]
                 else {"error": "Stored bytes did not match the declared upload size."}
             )
+            if result.get("sha256"):
+                result["source_etag"] = head["ETag"]
             if not self.store.finish(row, result, result.get("error")):
                 return False
             logger.info("Processed file %s with status %s", row["id"], "failed" if result.get("error") else "done")
@@ -116,6 +119,11 @@ class Worker:
                 logger.exception("Invalid or undecodable notification. Leaving it for queue redrive.")
             except Exception:
                 logger.exception("Worker attempt failed. Leaving it for redelivery.")
+        if self.reclaim_duplicates:
+            try:
+                self.store.dispatch_duplicate_cleanup(self.objects.remove_duplicate)
+            except Exception:
+                logger.exception("Duplicate cleanup could not finish and will retry.")
         return len(messages)
 
 
@@ -127,8 +135,12 @@ def main():
         s3={"addressing_style": "path" if endpoint else "virtual"},
     ))
     sqs = boto3.client("sqs", endpoint_url=os.getenv("ROOTBOX_SQS_ENDPOINT_URL"))
-    worker = Worker(FileStore(os.environ["ROOTBOX_DATABASE_URL"]),
-                    ObjectStore(s3, os.environ["ROOTBOX_BUCKET"]), sqs, os.environ["ROOTBOX_QUEUE_URL"])
+    bucket = os.environ["ROOTBOX_BUCKET"]
+    reclaim = os.getenv("ROOTBOX_RECLAIM_DUPLICATES") == "1"
+    if reclaim and s3.get_bucket_versioning(Bucket=bucket).get("Status"):
+        raise RuntimeError("Duplicate storage reclamation requires an unversioned bucket.")
+    worker = Worker(FileStore(os.environ["ROOTBOX_DATABASE_URL"]), ObjectStore(s3, bucket),
+                    sqs, os.environ["ROOTBOX_QUEUE_URL"], reclaim_duplicates=reclaim)
     stopping = False
 
     def stop(*_):

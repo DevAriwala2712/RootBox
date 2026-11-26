@@ -24,7 +24,18 @@ variable "queue_url" { type = string }
 variable "cognito_issuer" { type = string }
 variable "cognito_client_id" { type = string }
 variable "frontend_origin" { type = string }
-
+variable "assign_public_ip" {
+  type    = bool
+  default = false
+}
+variable "run_migrations_on_start" {
+  type    = bool
+  default = false
+}
+variable "reclaim_duplicates" {
+  type    = bool
+  default = false
+}
 provider "aws" {
   region = var.region
 }
@@ -38,8 +49,12 @@ locals {
     api = {
       role_arn        = var.api_task_role_arn
       security_groups = var.api_security_group_ids
-      command         = ["uvicorn", "backend.app:app_from_env", "--factory", "--host", "0.0.0.0", "--port", "8000"]
-      ports           = [{ containerPort = 8000 }]
+      command = var.run_migrations_on_start ? [
+        "sh", "-c", "python -m backend.migrate && exec python -m uvicorn backend.app:app_from_env --factory --host 0.0.0.0 --port 8000"
+        ] : [
+        "python", "-m", "uvicorn", "backend.app:app_from_env", "--factory", "--host", "0.0.0.0", "--port", "8000"
+      ]
+      ports = [{ containerPort = 8000 }]
       environment = merge(local.common_environment, {
         ROOTBOX_COGNITO_ISSUER    = var.cognito_issuer
         ROOTBOX_COGNITO_CLIENT_ID = var.cognito_client_id
@@ -51,7 +66,10 @@ locals {
       security_groups = var.worker_security_group_ids
       command         = ["python", "-m", "backend.worker"]
       ports           = []
-      environment     = merge(local.common_environment, { ROOTBOX_QUEUE_URL = var.queue_url })
+      environment = merge(local.common_environment, {
+        ROOTBOX_QUEUE_URL          = var.queue_url
+        ROOTBOX_RECLAIM_DUPLICATES = var.reclaim_duplicates ? "1" : "0"
+      })
     }
   }
 }
@@ -103,12 +121,19 @@ resource "aws_ecs_service" "component" {
   cluster         = var.cluster_arn
   task_definition = aws_ecs_task_definition.component[each.key].arn
   launch_type     = "FARGATE"
-  desired_count   = 1
+
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+
+  health_check_grace_period_seconds = each.key == "api" ? 90 : null
+  desired_count                     = 1
 
   network_configuration {
     subnets          = var.private_subnet_ids
     security_groups  = each.value.security_groups
-    assign_public_ip = false
+    assign_public_ip = var.assign_public_ip
   }
 
   dynamic "load_balancer" {

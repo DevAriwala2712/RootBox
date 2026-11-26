@@ -1,9 +1,17 @@
+import { createCognitoAuth } from './cognito.js';
+
 const TOKEN_KEY = 'rootbox-access-token';
+const COGNITO_TOKEN_KEY = 'rootbox-cognito-access-token';
 const BATCH_SIZE = 300;
 const PAGE_SIZE = 100;
 
-export function createCloudApi(baseUrl) {
-  let token = sessionStorage.getItem(TOKEN_KEY);
+export function createCloudApi(baseUrl, { cognito, browser = window } = {}) {
+  const managedLogin = cognito && createCognitoAuth(cognito, browser);
+  const { sessionStorage } = browser;
+  const tokenKey = managedLogin ? COGNITO_TOKEN_KEY : TOKEN_KEY;
+  let token = sessionStorage.getItem(tokenKey);
+  let callbackHandled = !managedLogin;
+  let callback;
   let timer;
   let generation = 0;
   let requestId = 0;
@@ -13,7 +21,7 @@ export function createCloudApi(baseUrl) {
   const transferring = new Set();
   const errors = new Map();
   let snapshot = {
-    files: [], nextCursor: null, authRequired: !token, connectionError: null,
+    files: [], nextCursor: null, authRequired: !token, authError: null, connectionError: null,
     metrics: { queueDepth: 0 }, history: [], events: [],
   };
 
@@ -33,20 +41,26 @@ export function createCloudApi(baseUrl) {
     loadingOlder = false;
     errors.clear();
     transferring.clear();
-    publish({ files: [], nextCursor: null, authRequired: !token, connectionError: null });
+    publish({ files: [], nextCursor: null, authRequired: !token, authError: null, connectionError: null });
+  }
+
+  function clearSession() {
+    callbackHandled = true;
+    callback = undefined;
+    token = null;
+    sessionStorage.removeItem(tokenKey);
+    reset();
   }
 
   async function request(path, { method = 'GET', body } = {}) {
     const currentToken = token;
-    const response = await fetch(baseUrl + path, {
+    const response = await browser.fetch(baseUrl + path, {
       method, cache: 'no-store', signal: AbortSignal.timeout(20000),
       headers: { Authorization: 'Bearer ' + currentToken, ...(body && { 'Content-Type': 'application/json' }) },
       body: body && JSON.stringify(body),
     });
     if (response.status === 401 && currentToken === token) {
-      token = null;
-      sessionStorage.removeItem(TOKEN_KEY);
-      reset();
+      clearSession();
     }
     if (!response.ok) {
       const data = await response.json().catch(() => null);
@@ -84,8 +98,21 @@ export function createCloudApi(baseUrl) {
 
   async function load() {
     stop();
-    if (!token) return snapshot;
     const scope = generation;
+    if (!callbackHandled) {
+      callback ??= managedLogin.complete().then(accessToken => ({ accessToken }), error => ({ error }));
+      const { accessToken, error } = await callback;
+      if (scope !== generation) return snapshot;
+      callbackHandled = true;
+      callback = undefined;
+      if (error) publish({ authError: error.message });
+      if (accessToken) {
+        sessionStorage.setItem(tokenKey, accessToken);
+        token = accessToken;
+        publish({ authRequired: false, authError: null });
+      }
+    }
+    if (!token) return snapshot;
     async function poll() {
       try { await refresh(); }
       catch (error) {
@@ -125,7 +152,7 @@ export function createCloudApi(baseUrl) {
           requestId += 1;
           upsert(item.file);
           try {
-            const response = await fetch(item.url, {
+            const response = await browser.fetch(item.url, {
               method: 'PUT', headers: item.headers, body: file, signal: AbortSignal.timeout(300000),
             });
             if (scope !== generation) return;
@@ -151,7 +178,7 @@ export function createCloudApi(baseUrl) {
   }
 
   return {
-    isCloud: true, load, upload, stop, getSnapshot: () => snapshot,
+    isCloud: true, usesManagedSignIn: Boolean(managedLogin), load, upload, stop, getSnapshot: () => snapshot,
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     async loadMore() {
       if (loadingOlder) return;
@@ -194,24 +221,28 @@ export function createCloudApi(baseUrl) {
       upsert(file);
     },
     async signIn(value) {
+      if (managedLogin) {
+        publish({ authError: null });
+        await managedLogin.begin();
+        return;
+      }
       token = value.trim();
       if (!token) throw new Error('Enter your access token.');
       const candidate = token;
       try {
         await load();
         if (token === candidate) {
-          sessionStorage.setItem(TOKEN_KEY, token);
+          sessionStorage.setItem(tokenKey, token);
           publish({ authRequired: false });
         }
       } catch (error) {
-        if (token === candidate) this.signOut();
+        if (token === candidate) clearSession();
         throw error;
       }
     },
     signOut() {
-      token = null;
-      sessionStorage.removeItem(TOKEN_KEY);
-      reset();
+      clearSession();
+      managedLogin?.signOut();
     },
   };
 }

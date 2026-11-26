@@ -19,4 +19,7 @@ const mockApi = {
 };
 
 const apiUrl = (import.meta.env.VITE_ROOTBOX_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
-export const api = import.meta.env.VITE_ROOTBOX_DEMO === '1' ? mockApi : createCloudApi(apiUrl);
+const domain = import.meta.env.VITE_ROOTBOX_COGNITO_DOMAIN;
+const clientId = import.meta.env.VITE_ROOTBOX_COGNITO_CLIENT_ID;
+const cognito = domain || clientId ? { domain, clientId } : undefined;
+export const api = import.meta.env.VITE_ROOTBOX_DEMO === '1' ? mockApi : createCloudApi(apiUrl, { cognito });
