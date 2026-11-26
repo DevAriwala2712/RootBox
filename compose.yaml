@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: rootbox
+      POSTGRES_USER: rootbox
+      POSTGRES_PASSWORD: rootbox-local
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - rootbox-postgres:/var/lib/postgresql/data
+volumes:
+  rootbox-postgres:
