@@ -1,0 +1,11 @@
+{
+  "url": "https://main.d2itl3lzg3o04b.amplifyapp.com",
+  "apiUrl": "https://kh7xgnoeag.execute-api.ap-south-1.amazonaws.com",
+  "region": "ap-south-1",
+  "verifiedAt": "2026-11-26T22:52:48.654257+00:00",
+  "frontend": "AWS Amplify Hosting",
+  "compute": "Amazon ECS Fargate",
+  "database": "Private Amazon RDS PostgreSQL",
+  "auth": "Amazon Cognito managed login with PKCE",
+  "uploadResult": "done"
+}

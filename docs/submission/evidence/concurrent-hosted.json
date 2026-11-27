@@ -1,0 +1,5187 @@
+{
+  "runId": "1389fb8c7ec64e548e13f11f04c06df3",
+  "condition": "fixed",
+  "clients": 300,
+  "credentialMode": "distinct_cognito_subjects",
+  "distinctCredentialSubjects": 300,
+  "startedAt": "2026-11-26T22:52:55.701257+00:00",
+  "elapsedSeconds": 1073.9633149580004,
+  "timeoutSeconds": 1800,
+  "requestTimeoutSeconds": 30,
+  "pollIntervalSeconds": 2,
+  "corpusSha256": "05f5c989d214ad6a4dfdd46ee937841a5dfd3475d4ad093cf8cd90419f73a83f",
+  "corpusBytes": 19020,
+  "summary": {
+    "statusCounts": {
+      "request_failed": 287,
+      "done": 13
+    },
+    "failureStageCounts": {
+      "status": 109,
+      "confirmation": 178
+    },
+    "httpStatusCounts": {},
+    "transferred": 300,
+    "confirmed": 122,
+    "completed": 13,
+    "duplicates": 0,
+    "transferredBytes": 19020,
+    "processedBytes": 828,
+    "completionThroughputFilesPerSecond": 0.012104696518901479,
+    "latencySeconds": {
+      "session": {
+        "samples": 300,
+        "p50": 13.6534190830007,
+        "p95": 22.458659042000363,
+        "p99": 22.48238124999989
+      },
+      "transfer": {
+        "samples": 300,
+        "p50": 0.15628879200085066,
+        "p95": 0.2073673750001035,
+        "p99": 0.25461025000004156
+      },
+      "confirmation": {
+        "samples": 122,
+        "p50": 25.8596335000002,
+        "p95": 29.057881415999873,
+        "p99": 29.64476066700081
+      },
+      "startOffset": {
+        "samples": 300,
+        "p50": 0.0039019579999148846,
+        "p95": 0.006280166999204084,
+        "p99": 0.006543583000166109
+      },
+      "queueWait": {
+        "samples": 13,
+        "p50": 453.103879,
+        "p95": 1025.516635,
+        "p99": 1025.516635
+      },
+      "workerProcessing": {
+        "samples": 13,
+        "p50": 4.019532,
+        "p95": 4.370836,
+        "p99": 4.370836
+      },
+      "endToEnd": {
+        "samples": 13,
+        "p50": 496.2012650830002,
+        "p95": 1073.9544174579987,
+        "p99": 1073.9544174579987
+      }
+    }
+  },
+  "files": [
+    {
+      "client": 1,
+      "name": "validation-001-invoice.txt",
+      "size": 85,
+      "timings": {
+        "session": 7.2665077919991745,
+        "transfer": 0.1602687499998865,
+        "confirmation": 26.831437208000352
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0009659169991209637,
+      "id": "13a583a7-816c-41b1-ad8f-918223038b91",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 64.35592379199988
+    },
+    {
+      "client": 2,
+      "name": "validation-002-invoice.csv",
+      "size": 39,
+      "timings": {
+        "session": 20.067153124999095,
+        "transfer": 0.19796537500042177
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0010487500003364403,
+      "id": "456a7d02-aa53-4234-9ec3-620e7a2294d0",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.36531487499997
+    },
+    {
+      "client": 3,
+      "name": "validation-003-invoice.json",
+      "size": 58,
+      "timings": {
+        "session": 22.467272874999253,
+        "transfer": 0.16578533400024753
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.00100712499988731,
+      "id": "c3b4ee52-4b81-4943-b337-287fbe31ea31",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.74242524999863
+    },
+    {
+      "client": 4,
+      "name": "validation-004-invoice.txt",
+      "size": 85,
+      "timings": {
+        "session": 6.009298750001108,
+        "transfer": 0.15717162500004633,
+        "confirmation": 23.596636666999984
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.001112250000005588,
+      "id": "70058d21-dc2f-4065-b913-b019983953d4",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 59.85658745799992
+    },
+    {
+      "client": 5,
+      "name": "validation-005-invoice.csv",
+      "size": 39,
+      "timings": {
+        "session": 9.469387541999822,
+        "transfer": 0.16501945799973328,
+        "confirmation": 29.3380794579989
+      },
+      "statusChecks": 143,
+      "startOffsetSeconds": 0.0010826249999809079,
+      "id": "d751fa6f-6eb7-40e1-bed0-5af921a7b81a",
+      "lastFileStatus": "done",
+      "createdAt": "2026-11-26T22:53:04.237134+00:00",
+      "uploadedAt": "2026-11-26T22:53:33.947462+00:00",
+      "queuedAt": "2026-11-26T22:53:33.947462+00:00",
+      "startedAt": "2026-11-26T22:59:12.116163+00:00",
+      "processedAt": "2026-11-26T22:59:16.173245+00:00",
+      "attempts": 1,
+      "duplicate": false,
+      "status": "done",
+      "elapsedSeconds": 381.9697183749995
+    },
+    {
+      "client": 6,
+      "name": "validation-006-invoice.json",
+      "size": 58,
+      "timings": {
+        "session": 16.253438333000304,
+        "transfer": 0.20017358299992338
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0012621249989024363,
+      "id": "2177764c-0cee-48e2-972a-c788f0a535a9",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.56395129199882
+    },
+    {
+      "client": 7,
+      "name": "validation-007-invoice.txt",
+      "size": 85,
+      "timings": {
+        "session": 16.664620958999876,
+        "transfer": 0.14980420900064928
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0012224169986438937,
+      "id": "f3cf20e0-0897-415e-aa71-abe512811e75",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.89718704199913
+    },
+    {
+      "client": 8,
+      "name": "validation-008-invoice.csv",
+      "size": 39,
+      "timings": {
+        "session": 12.06288937499994,
+        "transfer": 0.16223570799957088,
+        "confirmation": 29.636995541999568
+      },
+      "statusChecks": 261,
+      "startOffsetSeconds": 0.001151749998825835,
+      "id": "3cc1d285-3b37-4929-8681-a7430e2b2c7f",
+      "lastFileStatus": "done",
+      "createdAt": "2026-11-26T22:53:06.537942+00:00",
+      "uploadedAt": "2026-11-26T22:53:36.236779+00:00",
+      "queuedAt": "2026-11-26T22:53:36.236779+00:00",
+      "startedAt": "2026-11-26T23:03:30.397363+00:00",
+      "processedAt": "2026-11-26T23:03:34.377356+00:00",
+      "attempts": 1,
+      "duplicate": false,
+      "status": "done",
+      "elapsedSeconds": 639.665318207999
+    },
+    {
+      "client": 9,
+      "name": "validation-009-invoice.json",
+      "size": 58,
+      "timings": {
+        "session": 11.060434625000198,
+        "transfer": 0.17049212500023714,
+        "confirmation": 27.030669249999846
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.001180999999633059,
+      "id": "3736e95d-a07d-458f-96b1-17bab8d43057",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.36259475000043
+    },
+    {
+      "client": 10,
+      "name": "validation-010-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 16.369564790998993,
+        "transfer": 0.15127845899951353
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0013375420003285399,
+      "id": "3cc2affe-b2ff-4634-914f-966c10067f69",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.6222504999987
+    },
+    {
+      "client": 11,
+      "name": "validation-011-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 20.666495625000607,
+        "transfer": 0.14372266699865577
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0013124999986757757,
+      "id": "6234bc98-f0d7-4f93-a66c-3b810d017bb5",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.89319058299952
+    },
+    {
+      "client": 12,
+      "name": "validation-012-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 16.66379274999963,
+        "transfer": 0.15133383300053538
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0013625419996969867,
+      "id": "9444ed18-db03-40c0-910b-2c1fa12db808",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.90413216699926
+    },
+    {
+      "client": 13,
+      "name": "validation-013-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 14.748897583000144,
+        "transfer": 0.14160425000045507
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.001389791999827139,
+      "id": "14d6d65b-8c06-4f08-9374-9b4910f6713e",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.97608299999956
+    },
+    {
+      "client": 14,
+      "name": "validation-014-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 9.361864958000297,
+        "transfer": 0.15497175000018615,
+        "confirmation": 24.835532791999867
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0014176669992593816,
+      "id": "547137a1-b8b3-403a-a4dc-0cdb7a3f9980",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 64.4685493750003
+    },
+    {
+      "client": 15,
+      "name": "validation-015-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 16.4502175000016,
+        "transfer": 0.1381658749996859
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0014457079996645916,
+      "id": "e135cc32-692c-4902-8fb9-3833c5582d94",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.68110175000038
+    },
+    {
+      "client": 16,
+      "name": "validation-016-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 14.759078332999707,
+        "transfer": 0.1458844169992517
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0014663330002804287,
+      "id": "c3084689-ff77-4451-a41b-6e5191567951",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.987539957999616
+    },
+    {
+      "client": 17,
+      "name": "validation-017-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 18.971392708001076,
+        "transfer": 0.165892957998949
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0014877079993311781,
+      "id": "02c4a9e5-5f00-407f-bce4-1de4d6222c55",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 49.216725291998955
+    },
+    {
+      "client": 18,
+      "name": "validation-018-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 19.347772041999633,
+        "transfer": 0.13558874999944237
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.001555625000037253,
+      "id": "d5930624-7d7d-49c8-bce2-fff073bf0cf3",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 49.57531058299901
+    },
+    {
+      "client": 19,
+      "name": "validation-019-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 13.749728291999418,
+        "transfer": 0.156225374999849
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.001625957998840022,
+      "id": "44dca24e-af26-4d55-9ea6-c7271798d875",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.00100633299917
+    },
+    {
+      "client": 20,
+      "name": "validation-020-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 20.669911291999597,
+        "transfer": 0.14787066600001708
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0016496249991178047,
+      "id": "996b2eff-a803-4f95-aadc-7e56c81c4cd5",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.91825937499925
+    },
+    {
+      "client": 21,
+      "name": "validation-021-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 20.656555957999444,
+        "transfer": 0.1455659579987696
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0016647499996906845,
+      "id": "e6c23100-eaf2-4434-97e9-05232732a0d3",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.88865637500021
+    },
+    {
+      "client": 22,
+      "name": "validation-022-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 12.683458666999286,
+        "transfer": 0.15628879200085066
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0016841670003486797,
+      "id": "ce49e170-e998-40ce-9c97-fbd2bdd8a5aa",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.93510270799925
+    },
+    {
+      "client": 23,
+      "name": "validation-023-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 16.46068645899868,
+        "transfer": 0.15289041700089
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0017022499996528495,
+      "id": "5fd0da1f-4bb3-4fcb-9321-0a561a5ad6ea",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.70795666699996
+    },
+    {
+      "client": 24,
+      "name": "validation-024-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 20.559887666999202,
+        "transfer": 0.1485212909992697
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0017184999996970873,
+      "id": "20e49b26-33e9-4e05-aca4-94b0b8a8b8e2",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.80111441699955
+    },
+    {
+      "client": 25,
+      "name": "validation-025-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 16.456245333998595,
+        "transfer": 0.16044004099967424
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.001735249999910593,
+      "id": "18c2eba6-e257-4336-89e9-0f0c6fb86b30",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.71894474999863
+    },
+    {
+      "client": 26,
+      "name": "validation-026-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 9.557792124998741,
+        "transfer": 0.14751554199938255,
+        "confirmation": 28.259037792000527
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.001750957999320235,
+      "id": "e0697c2d-5126-4918-b64a-5af275f85248",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.0699765419995
+    },
+    {
+      "client": 27,
+      "name": "validation-027-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 0.9626093330007279,
+        "transfer": 0.16433679100009613,
+        "confirmation": 21.323402375001024
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.001766499999575899,
+      "id": "f6cbfd6b-39db-4b3a-8292-cbd6d82296b8",
+      "lastFileStatus": "done",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.57014354199964
+    },
+    {
+      "client": 28,
+      "name": "validation-028-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 2.857495166999797,
+        "transfer": 0.1553223329992761,
+        "confirmation": 24.940254916999038
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0017862499989860225,
+      "id": "d4cf6b89-e04f-4c1d-b74b-61d3162c3595",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 58.05415358299979
+    },
+    {
+      "client": 29,
+      "name": "validation-029-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 18.86293979200127,
+        "transfer": 0.1300502920003055
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0018007500002568122,
+      "id": "cc0ab509-48c3-4588-a9de-fdb81b748338",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 49.08498979199976
+    },
+    {
+      "client": 30,
+      "name": "validation-030-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 13.866616916999192,
+        "transfer": 0.19356595800127252
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0018154999997932464,
+      "id": "7ca5913e-01c7-428b-8e46-381355b8d1d6",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.145507041999736
+    },
+    {
+      "client": 31,
+      "name": "validation-031-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 5.360823582999728,
+        "transfer": 0.14520325000012235,
+        "confirmation": 26.96228437500031
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0018315420002181781,
+      "id": "9baaf2c1-867f-4ac2-8240-a585a3cf54cc",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 62.580817207999644
+    },
+    {
+      "client": 32,
+      "name": "validation-032-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 13.957757500000298,
+        "transfer": 0.13936487499995565
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.001847292000093148,
+      "id": "a2b77446-1b0c-4f8c-a521-e3d80b3de35a",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.1956556669993
+    },
+    {
+      "client": 33,
+      "name": "validation-033-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 12.753461875001449,
+        "transfer": 0.18758158299897332
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.001864666999608744,
+      "id": "70d101f4-841e-4671-9242-bc77eb6f9e5a",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 43.0468614170004
+    },
+    {
+      "client": 34,
+      "name": "validation-034-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 6.879987583999537,
+        "transfer": 0.13194704200031993,
+        "confirmation": 24.050562417000037
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.001879957999335602,
+      "id": "01622a67-c074-43e9-8761-01f96a9de2c7",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 61.16028862500025
+    },
+    {
+      "client": 35,
+      "name": "validation-035-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 22.474343791998763,
+        "transfer": 0.15902920799999265
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.001894541999718058,
+      "id": "280ac2b5-0352-45a4-b38d-7115bee5556b",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.740417249999155
+    },
+    {
+      "client": 36,
+      "name": "validation-036-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 2.6579651669999294,
+        "transfer": 0.15487362500061863,
+        "confirmation": 22.653354415999274
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.001909541999339126,
+      "id": "a8c37d57-49dd-48c2-8478-c6179f57f5dd",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 55.55644429200038
+    },
+    {
+      "client": 37,
+      "name": "validation-037-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 2.7670636250004463,
+        "transfer": 0.15940691700052412,
+        "confirmation": 24.33761820899963
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0019259170003351755,
+      "id": "6fc9afe9-a18d-4b57-81db-8293bc788f57",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 57.36547574999895
+    },
+    {
+      "client": 38,
+      "name": "validation-038-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 18.969195583000328,
+        "transfer": 0.14768345799893723
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.001940541998919798,
+      "id": "11ea1e3d-fd7c-4868-ba59-f40b5a5617f8",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 49.19776091699896
+    },
+    {
+      "client": 39,
+      "name": "validation-039-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 18.65886854100063,
+        "transfer": 0.14955875000123342
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.001956332998815924,
+      "id": "9d366576-10f2-4c18-94f9-725df6dc29ac",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 48.90760716699879
+    },
+    {
+      "client": 40,
+      "name": "validation-040-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 20.558481250000114,
+        "transfer": 0.14963770900067175
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0019714999998541316,
+      "id": "3136cc3c-6d36-46b9-8aca-f6186fee6b63",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.80979737499911
+    },
+    {
+      "client": 41,
+      "name": "validation-041-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 2.7762325840012636,
+        "transfer": 0.17380879200027266,
+        "confirmation": 24.61300879100054
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0019856250000884756,
+      "id": "02ab394e-9b18-4d51-acee-17701a3a45be",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 57.68999379199886
+    },
+    {
+      "client": 42,
+      "name": "validation-042-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 20.666847874999803,
+        "transfer": 0.15215733399963938
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0020191669991618255,
+      "id": "43715b21-d3d9-4517-99b7-761645fd3a92",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.9299429169987
+    },
+    {
+      "client": 43,
+      "name": "validation-043-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 19.559442791000038,
+        "transfer": 0.1715085830001044
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0020363749990792712,
+      "id": "6f479654-66cb-433e-b64c-eaa0c846243f",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 49.82332966699869
+    },
+    {
+      "client": 44,
+      "name": "validation-044-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 2.755312416999004,
+        "transfer": 0.15722925000045507,
+        "confirmation": 23.645596083999408
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0020507079989329213,
+      "id": "67e1df57-09df-4acc-a801-1542c00c1e4d",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 56.65436462499929
+    },
+    {
+      "client": 45,
+      "name": "validation-045-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 8.168270208001559,
+        "transfer": 0.2260946660007903,
+        "confirmation": 25.861312041999554
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.002066332999675069,
+      "id": "a9a76a58-89c5-4d9c-aca1-8c22b96c6f2e",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 64.35816495799918
+    },
+    {
+      "client": 46,
+      "name": "validation-046-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 22.45883537500049,
+        "transfer": 0.17537149999952817
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0020823750001000008,
+      "id": "8995656e-d91d-45de-b51b-9f89996db97f",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.746950916998685
+    },
+    {
+      "client": 47,
+      "name": "validation-047-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 20.446960041999773,
+        "transfer": 0.13969304100101
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.002098457998727099,
+      "id": "2b35172d-1edc-4355-88dd-9f4d66855347",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.67928129199936
+    },
+    {
+      "client": 48,
+      "name": "validation-048-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 14.15979383299964,
+        "transfer": 0.15630766699905507
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.002112457999828621,
+      "id": "421e142d-d0fd-44af-b037-043ff97cac1d",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.402778957999544
+    },
+    {
+      "client": 49,
+      "name": "validation-049-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 13.852844332999666,
+        "transfer": 0.15137483299986343
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.002127207999365055,
+      "id": "8d4f7405-47a2-45fa-9585-cd42c90d11e2",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.096758749999935
+    },
+    {
+      "client": 50,
+      "name": "validation-050-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 13.75799033399926,
+        "transfer": 0.1480447500016453
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.002142999999705353,
+      "id": "17f23b22-3dee-4d8d-a81a-b5e582419677",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.01123829199969
+    },
+    {
+      "client": 51,
+      "name": "validation-051-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 22.481203290999474,
+        "transfer": 0.17332866700053273
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.002157082999474369,
+      "id": "9e340a33-b065-4eaa-b6c8-b2e452ae1bc0",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.76917612499892
+    },
+    {
+      "client": 52,
+      "name": "validation-052-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 8.546996625000247,
+        "transfer": 0.19334154199896147,
+        "confirmation": 21.716552500000034
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0021726670001953607,
+      "id": "2a3c590a-b07d-4585-80ec-a6553e275328",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 60.57295737499953
+    },
+    {
+      "client": 53,
+      "name": "validation-053-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 11.14486104199932,
+        "transfer": 0.1379232500003127,
+        "confirmation": 27.08675137499995
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.002188332999139675,
+      "id": "5a402dea-7ea6-4f52-b6cf-ded6fea3ac3a",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.4860248749992
+    },
+    {
+      "client": 54,
+      "name": "validation-054-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 12.179389625000113,
+        "transfer": 0.1451689580007951
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0022027920003893087,
+      "id": "1718cce4-bb0c-49ba-ae62-3ac0e8b1d1f1",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.41281024999989
+    },
+    {
+      "client": 55,
+      "name": "validation-055-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 12.752187416001107,
+        "transfer": 0.14388941600009275
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0022199169998202706,
+      "id": "cc72fe50-950a-4ea8-bb61-0527a1956042",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.99205283300034
+    },
+    {
+      "client": 56,
+      "name": "validation-056-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 9.5643692499998,
+        "transfer": 0.16505879100077436,
+        "confirmation": 27.020378207998874
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0022340420000546146,
+      "id": "d65ca6cc-88bb-45ff-be45-beee5de70049",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 66.86256508299994
+    },
+    {
+      "client": 57,
+      "name": "validation-057-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 20.663788083000327,
+        "transfer": 0.25461025000004156
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0022490419996756827,
+      "id": "7653e74a-9290-44e9-b3e8-fb0b26bb1e48",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 51.03097399999933
+    },
+    {
+      "client": 58,
+      "name": "validation-058-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 18.555166542000734,
+        "transfer": 0.14844320900010644
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.002263791999212117,
+      "id": "03f63847-3635-406c-9bf5-6d1d9b3d9df7",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 48.80060066700025
+    },
+    {
+      "client": 59,
+      "name": "validation-059-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 22.479607332999876,
+        "transfer": 0.17676354099967284
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0022779999999329448,
+      "id": "cbc8c77f-a7ad-42dc-9648-a7679e2bb562",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.75029862500014
+    },
+    {
+      "client": 60,
+      "name": "validation-060-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 16.37094058399998,
+        "transfer": 0.18553979200078174
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0022956249995331746,
+      "id": "24556955-fa55-416c-8a90-2a188df50aa8",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.67031204199884
+    },
+    {
+      "client": 61,
+      "name": "validation-061-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 9.466274124999472,
+        "transfer": 0.16976883400093357,
+        "confirmation": 28.628097499999058
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0023103749990696087,
+      "id": "d720005e-c120-49ae-8c96-4d2f03e9beff",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.38178416699884
+    },
+    {
+      "client": 62,
+      "name": "validation-062-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 20.66602837499886,
+        "transfer": 0.1957691249990603
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0023252079990925267,
+      "id": "1a651d9c-d7c0-43f1-9606-a96901ee3acc",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.96527833300024
+    },
+    {
+      "client": 63,
+      "name": "validation-063-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 17.452946082999915,
+        "transfer": 0.18003929199949198
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0023409169989463408,
+      "id": "02fd53cd-7410-4c6a-b8a4-99371c41781a",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 47.72567291700034
+    },
+    {
+      "client": 64,
+      "name": "validation-064-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 13.851788709000175,
+        "transfer": 0.1499198340006842
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0025723329999891575,
+      "id": "2e2feaf3-c0dc-4865-ae15-0dd341c90363",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.083351416998994
+    },
+    {
+      "client": 65,
+      "name": "validation-065-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 16.36217887499879,
+        "transfer": 0.154102917000273
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.002590457999758655,
+      "id": "aee68144-70e6-40d8-81f0-d35753b132c7",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.602942041999995
+    },
+    {
+      "client": 66,
+      "name": "validation-066-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 22.557318750001286,
+        "transfer": 0.17935600000055274
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.002605292000225745,
+      "id": "8466c8df-fd3c-4a12-b711-c4ee61376676",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.83711070800018
+    },
+    {
+      "client": 67,
+      "name": "validation-067-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 12.5767174169996,
+        "transfer": 0.17140412499975355
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.002622416999656707,
+      "id": "ea395322-420b-4036-9774-74acb25d54ca",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.845706000000064
+    },
+    {
+      "client": 68,
+      "name": "validation-068-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 6.668268707999232,
+        "transfer": 0.14006345800044073,
+        "confirmation": 25.150076124999032
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.002637207999214297,
+      "id": "4b58d162-d835-4e4c-8718-ea2d0cb7ad80",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 62.05661166699974
+    },
+    {
+      "client": 69,
+      "name": "validation-069-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 9.469838749999326,
+        "transfer": 0.16363649999948393,
+        "confirmation": 28.32550091700068
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0026510829993640073,
+      "id": "cce3c793-514b-43a4-95f6-1d5d88e29f91",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.05688845799887
+    },
+    {
+      "client": 70,
+      "name": "validation-070-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 9.258644792000268,
+        "transfer": 0.17287070900056278,
+        "confirmation": 25.62167516699992
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0026655829988158075,
+      "id": "257361b4-4b31-4100-a808-96b9244eb5fb",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 65.14889195799879
+    },
+    {
+      "client": 71,
+      "name": "validation-071-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 22.46211350000158,
+        "transfer": 0.1777359579991753
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0026800420000654412,
+      "id": "dd78b116-da76-436b-a813-bd8c2effb5e7",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.7458121669988
+    },
+    {
+      "client": 72,
+      "name": "validation-072-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 18.653868249999505,
+        "transfer": 0.1531273330001568
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0026949169987346977,
+      "id": "e67517ce-e045-45a8-8818-ec55acfdcf9b",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 48.901226457999655
+    },
+    {
+      "client": 73,
+      "name": "validation-073-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 6.106817249999949,
+        "transfer": 0.16772304099868052,
+        "confirmation": 24.09060420899914
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.002711125000132597,
+      "id": "1dcb9182-8d95-4c4c-ad2d-7af2adac44a1",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 60.46971091699925
+    },
+    {
+      "client": 74,
+      "name": "validation-074-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 9.464843583000402,
+        "transfer": 0.17607033400054206
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0027274579988443293,
+      "id": "2481d303-c9f7-4de0-acc0-14b29329db38",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 39.72456629199951
+    },
+    {
+      "client": 75,
+      "name": "validation-075-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 22.55817341599868,
+        "transfer": 0.14206145799835213
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.002742082999247941,
+      "id": "92222ca1-ac7b-46b9-9411-bbb1247eabb2",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.81446545799918
+    },
+    {
+      "client": 76,
+      "name": "validation-076-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 9.359315249999781,
+        "transfer": 0.1579254589996708,
+        "confirmation": 27.63665412499904
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0027559169993764954,
+      "id": "07bec69a-2dcb-4970-becc-6cf34165fc9d",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 67.25930362500003
+    },
+    {
+      "client": 77,
+      "name": "validation-077-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 12.848938417000682,
+        "transfer": 0.158231708999665
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0027703329997166293,
+      "id": "f1803036-35da-48f8-aa5d-f01ab58e186f",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 43.101816667000094
+    },
+    {
+      "client": 78,
+      "name": "validation-078-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 20.75637212499896,
+        "transfer": 0.13685562499995285
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0027850829992530635,
+      "id": "cf861af5-a10a-43f1-91df-c62760cd994c",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.989729875000194
+    },
+    {
+      "client": 79,
+      "name": "validation-079-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 17.350125666000167,
+        "transfer": 0.1438319999997475
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.002800958000079845,
+      "id": "4647ada8-a9f5-4d80-8af1-f6d0040d68d7",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 47.588519499999165
+    },
+    {
+      "client": 80,
+      "name": "validation-080-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 20.656157791001533,
+        "transfer": 0.17118820799987589
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0028154579995316453,
+      "id": "e1536b18-fc29-45b8-b7ff-5d250a1e789c",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.91699254199921
+    },
+    {
+      "client": 81,
+      "name": "validation-081-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 12.85242074999951,
+        "transfer": 0.1677957920001063
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.002833124999597203,
+      "id": "8acb8208-433d-4d20-aa71-eeb0756b97c0",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 43.110371249998934
+    },
+    {
+      "client": 82,
+      "name": "validation-082-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 20.6636535000016,
+        "transfer": 0.1422662080003647
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0028502919994934928,
+      "id": "49bea909-14cf-4e1c-98b2-da1c07152a8c",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.90424937500029
+    },
+    {
+      "client": 83,
+      "name": "validation-083-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 7.266032125000493,
+        "transfer": 0.18717562500023632,
+        "confirmation": 25.901110708000488
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.002866916998755187,
+      "id": "b207d885-91c3-496f-a2fe-409ddad8d379",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 63.473629916999926
+    },
+    {
+      "client": 84,
+      "name": "validation-084-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 6.189811583000846,
+        "transfer": 0.1821648749992164,
+        "confirmation": 23.703250250000565
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.002882875000068452,
+      "id": "89257829-3064-4beb-94eb-03f7e989aad2",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 60.163857957999426
+    },
+    {
+      "client": 85,
+      "name": "validation-085-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 13.864739209000618,
+        "transfer": 0.17573879200062947
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.002899875000366592,
+      "id": "6599794f-27f6-41e5-87b7-180db69ef48d",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.136039332999644
+    },
+    {
+      "client": 86,
+      "name": "validation-086-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 6.949454916999457,
+        "transfer": 0.19168983300005493,
+        "confirmation": 23.71328962499865
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0029142919993319083,
+      "id": "82b9ae50-1b3e-4b4b-84ac-c223aea85ee4",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 60.95284258299944
+    },
+    {
+      "client": 87,
+      "name": "validation-087-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 9.649615125001219,
+        "transfer": 0.14558083299925784,
+        "confirmation": 27.26573429199925
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.002945000000181608,
+      "id": "6b996fed-be2b-4fcb-81bd-3487ed830d87",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 67.17994224999893
+    },
+    {
+      "client": 88,
+      "name": "validation-088-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 8.280846374998873,
+        "transfer": 0.16720287499992992,
+        "confirmation": 22.207579792000615
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0029599169993161922,
+      "id": "2308a7f4-b59f-4fdc-95a3-d592ea30d9bf",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 60.77756183299971
+    },
+    {
+      "client": 89,
+      "name": "validation-089-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 11.154196124998634,
+        "transfer": 0.1586647920012183,
+        "confirmation": 26.94836183299958
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.002975041999889072,
+      "id": "f6437a89-35ee-47e1-b5c1-9d80d4ac282d",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.37797504199989
+    },
+    {
+      "client": 90,
+      "name": "validation-090-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 16.453377166999417,
+        "transfer": 0.2408183330007887
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0029892919992562383,
+      "id": "e97a49a9-8faf-4835-be4f-26708ec4612b",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.77822304199981
+    },
+    {
+      "client": 91,
+      "name": "validation-091-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 22.476843958000245,
+        "transfer": 0.15124350000041886
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.00300420799976564,
+      "id": "7227b56a-b113-4025-bc82-2eb94ec6cdb6",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.738129542000024
+    },
+    {
+      "client": 92,
+      "name": "validation-092-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 2.6601011660004588,
+        "transfer": 0.17871533300058218,
+        "confirmation": 21.028363125000396
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.003019583000423154,
+      "id": "289d6029-2e78-47ba-8533-1f26f53a27b3",
+      "lastFileStatus": "done",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 53.966907457999696
+    },
+    {
+      "client": 93,
+      "name": "validation-093-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 16.747924582999985,
+        "transfer": 0.21960520799984806
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0030337079988385085,
+      "id": "b56a6342-ab2f-47dc-8023-d15112e92b0c",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 47.05460862499967
+    },
+    {
+      "client": 94,
+      "name": "validation-094-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 16.447657249998883,
+        "transfer": 0.15830487499988521
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0030483329992421204,
+      "id": "0963bd84-ffa7-4827-955f-80a5bea20bd3",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.706411999999546
+    },
+    {
+      "client": 95,
+      "name": "validation-095-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 16.155807625000307,
+        "transfer": 0.15629337499922258
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0030654579986730823,
+      "id": "1524631b-4392-4534-8ffa-a23d485c9a3d",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.41200720800043
+    },
+    {
+      "client": 96,
+      "name": "validation-096-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 6.962190250000276,
+        "transfer": 0.17871875000128057,
+        "confirmation": 26.216007166000054
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0030800000004092,
+      "id": "d02c89fc-4b25-4346-b027-d53b48bdc3c9",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 63.463988374998735
+    },
+    {
+      "client": 97,
+      "name": "validation-097-invoice.txt",
+      "size": 86,
+      "timings": {
+        "session": 6.1074584999987565,
+        "transfer": 0.1634957080004824,
+        "confirmation": 24.790956332999485
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0030944169993745163,
+      "id": "c9a94622-744b-4128-b569-9864e6c936ed",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 61.16092133299935
+    },
+    {
+      "client": 98,
+      "name": "validation-098-invoice.csv",
+      "size": 41,
+      "timings": {
+        "session": 7.058198540999001,
+        "transfer": 0.13438137499906588,
+        "confirmation": 24.563583875000404
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0031089579988474725,
+      "id": "d132b085-c138-45c9-9a06-ab6f89fab771",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 61.85088404199996
+    },
+    {
+      "client": 99,
+      "name": "validation-099-invoice.json",
+      "size": 60,
+      "timings": {
+        "session": 0.9502006250004342,
+        "transfer": 0.16812504200061085,
+        "confirmation": 22.33071587500126
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.003123208000033628,
+      "id": "091f3938-7aed-4fc0-9c64-2287914b9572",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 53.57939812499899
+    },
+    {
+      "client": 100,
+      "name": "validation-100-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 6.64646087499932,
+        "transfer": 0.1570205830012128,
+        "confirmation": 23.15210124999976
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0031372920002468163,
+      "id": "45f0a064-37e2-4537-b764-223de16df4a3",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 60.05235866699877
+    },
+    {
+      "client": 101,
+      "name": "validation-101-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 8.449961207999877,
+        "transfer": 0.1508587919997808,
+        "confirmation": 22.857876957999906
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.003154500000164262,
+      "id": "66638c22-1cf2-461f-a818-a8181bd7c7d1",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 61.55549579199942
+    },
+    {
+      "client": 102,
+      "name": "validation-102-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 6.782566375000897,
+        "transfer": 0.14517304199944192,
+        "confirmation": 27.717484708000484
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.003170250000039232,
+      "id": "4b0eea42-587d-4e8e-875d-9dc08f57c567",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 64.74518783299936
+    },
+    {
+      "client": 103,
+      "name": "validation-103-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 7.055667915999948,
+        "transfer": 0.16626204199928907,
+        "confirmation": 27.87064920800003
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.003185792000294896,
+      "id": "1216de39-cc5f-4ffd-ac82-4e8cdda1648f",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 65.20402391700009
+    },
+    {
+      "client": 104,
+      "name": "validation-104-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 9.463424333000148,
+        "transfer": 0.1707855840013508,
+        "confirmation": 28.62346045800041
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.003200957999069942,
+      "id": "32b09c08-0ac5-4b37-8199-5adb1d5662a5",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.38000224999996
+    },
+    {
+      "client": 105,
+      "name": "validation-105-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 12.257036291999611,
+        "transfer": 0.1406373750014609
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0032152499989024363,
+      "id": "28696c93-4bb1-449f-96de-27a0fe569115",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.502611582998725
+    },
+    {
+      "client": 106,
+      "name": "validation-106-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 14.347947250000288,
+        "transfer": 0.1460098330007895
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0032293749991367804,
+      "id": "6577ddaa-9c5a-4bd9-8eb2-f8f2de1c1f38",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.592773999998826
+    },
+    {
+      "client": 107,
+      "name": "validation-107-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 9.861118875000102,
+        "transfer": 0.15867654200155812,
+        "confirmation": 28.94292404099906
+      },
+      "statusChecks": 149,
+      "startOffsetSeconds": 0.0032436669989692746,
+      "id": "da13f17e-5fbc-464c-b3be-40f014b1fab1",
+      "lastFileStatus": "done",
+      "createdAt": "2026-11-26T22:53:05.046229+00:00",
+      "uploadedAt": "2026-11-26T22:53:33.745960+00:00",
+      "queuedAt": "2026-11-26T22:53:33.745960+00:00",
+      "startedAt": "2026-11-26T22:59:24.793499+00:00",
+      "processedAt": "2026-11-26T22:59:28.870110+00:00",
+      "attempts": 1,
+      "duplicate": false,
+      "status": "done",
+      "elapsedSeconds": 393.7845198750001
+    },
+    {
+      "client": 108,
+      "name": "validation-108-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 20.653879417001008,
+        "transfer": 0.14814137499888602
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0032579170001554303,
+      "id": "8cc0890f-5a1c-4575-94a5-a20fc6a9bcb1",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.91129154199916
+    },
+    {
+      "client": 109,
+      "name": "validation-109-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 14.156598582998413,
+        "transfer": 0.15736891699998523
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0032891669998207362,
+      "id": "f70ea5a1-733e-4699-9951-d48001faa34a",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.42266904200005
+    },
+    {
+      "client": 110,
+      "name": "validation-110-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 7.362646207999205,
+        "transfer": 0.15429970800141746,
+        "confirmation": 25.043543957999645
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0033055419989977963,
+      "id": "e3e8d9d6-3a71-4ea8-a896-c4f5a02ae5d1",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 62.67235441699995
+    },
+    {
+      "client": 111,
+      "name": "validation-111-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 17.348037083000236,
+        "transfer": 0.14438658300059615
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0033194169991475064,
+      "id": "01917a8a-03c4-4434-b2a5-5698e36903c6",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 47.60246824999922
+    },
+    {
+      "client": 112,
+      "name": "validation-112-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 12.68295866599874,
+        "transfer": 0.168050124999354
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0033333329993183725,
+      "id": "0d7f0d43-3ec9-4f9c-9dc4-f4ff8d944046",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.96055958299985
+    },
+    {
+      "client": 113,
+      "name": "validation-113-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 2.9501739169991197,
+        "transfer": 0.22478658300133247,
+        "confirmation": 25.378145082999254
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0033478749992355006,
+      "id": "465bce8e-6e6f-4d46-8528-d34fe69a5fbd",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 58.6657808330001
+    },
+    {
+      "client": 114,
+      "name": "validation-114-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 12.147437290999733,
+        "transfer": 0.16915679200064915
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0033618750003370224,
+      "id": "7d246883-d0a8-4a14-bd8d-13e6431a8730",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.4037452499997
+    },
+    {
+      "client": 115,
+      "name": "validation-115-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 18.65567595900029,
+        "transfer": 0.1520510419995844
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.003376957998625585,
+      "id": "f319527c-c58a-4002-8902-55e64a5e40fb",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 48.902691457999026
+    },
+    {
+      "client": 116,
+      "name": "validation-116-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 20.463610374999917,
+        "transfer": 0.1505838329994731
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0033912500002770685,
+      "id": "5c467091-6888-47d3-8aee-fa382282c620",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.71527233300003
+    },
+    {
+      "client": 117,
+      "name": "validation-117-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 20.663893416000064,
+        "transfer": 0.14079812499949185
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0034053330000460846,
+      "id": "519128a2-7590-47e3-8681-618cb4b0d412",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.907342208000046
+    },
+    {
+      "client": 118,
+      "name": "validation-118-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 20.26208562500142,
+        "transfer": 0.1536562919991411
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0034208329998364206,
+      "id": "93adcb18-1b4d-4554-aeda-4e8aff454a3d",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.5275704579999
+    },
+    {
+      "client": 119,
+      "name": "validation-119-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 2.6588954589988134,
+        "transfer": 0.15663420899909397,
+        "confirmation": 22.837988458000837
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0034358749999228166,
+      "id": "21817574-c6b1-4946-8421-d5d13150066e",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 55.75715062499876
+    },
+    {
+      "client": 120,
+      "name": "validation-120-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 16.45070499999929,
+        "transfer": 0.14333158400040702
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.003449791998718865,
+      "id": "40fece7e-51ca-44ac-8256-6f6070bc4692",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.69547508299911
+    },
+    {
+      "client": 121,
+      "name": "validation-121-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 9.353719208000257,
+        "transfer": 0.15129670900023484,
+        "confirmation": 25.44754974999887
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0034634169987839414,
+      "id": "fbdefcf9-856b-48c8-8df3-1859685a621e",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 65.05482595799913
+    },
+    {
+      "client": 122,
+      "name": "validation-122-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 12.06150204199912,
+        "transfer": 0.16950379199988674
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0034773749994201353,
+      "id": "9f3eecb6-f961-406a-9b45-aa86ad16f38c",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.35561737500029
+    },
+    {
+      "client": 123,
+      "name": "validation-123-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 7.166114666000794,
+        "transfer": 0.15024429199911538,
+        "confirmation": 25.24268770799972
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0034926249991258373,
+      "id": "0668e300-0f6e-49be-96a3-cfabe82e41ac",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 62.67501416699997
+    },
+    {
+      "client": 124,
+      "name": "validation-124-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 22.48238124999989,
+        "transfer": 0.1533398749998014
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0035064999992755475,
+      "id": "ded31967-f60a-4d5d-b518-32e2a36bd52c",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.75674295799945
+    },
+    {
+      "client": 125,
+      "name": "validation-125-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 16.36540737500036,
+        "transfer": 0.15716066700042575
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0035214999988966156,
+      "id": "f7b9b5de-6e19-43c9-b41a-eaf265cadfe3",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.62428050000017
+    },
+    {
+      "client": 126,
+      "name": "validation-126-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 7.068110083000647,
+        "transfer": 0.1321351250007865,
+        "confirmation": 27.052086416999373
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0035359169996809214,
+      "id": "65c62588-7990-43f3-ab55-9df7d03a2d22",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 64.35360016699997
+    },
+    {
+      "client": 127,
+      "name": "validation-127-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 13.956846917000803,
+        "transfer": 0.1448340000006283
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0035514999999577412,
+      "id": "0bba86b8-be60-4955-a676-e6be0a95f1d5",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.188696332999825
+    },
+    {
+      "client": 128,
+      "name": "validation-128-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 12.576485999999932,
+        "transfer": 0.17626683399976173
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.003569874999811873,
+      "id": "3426f7a5-45a9-43bc-849d-7f585328a616",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.85333591699964
+    },
+    {
+      "client": 129,
+      "name": "validation-129-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 22.45878516599987,
+        "transfer": 0.17173387500042736
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.003584124999179039,
+      "id": "4ee06f0a-263f-4045-a79d-b319c7421fd9",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.739032999999836
+    },
+    {
+      "client": 130,
+      "name": "validation-130-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 12.578063916998872,
+        "transfer": 0.1961791670000821
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.003598291999878711,
+      "id": "355d2339-f804-4a60-aa56-b057c3472f85",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.872803000000204
+    },
+    {
+      "client": 131,
+      "name": "validation-131-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 13.95830258299975,
+        "transfer": 0.16673020899906987
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.003612208000049577,
+      "id": "90728321-32d8-4a47-8724-60e64ce1879b",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.218941791999896
+    },
+    {
+      "client": 132,
+      "name": "validation-132-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 16.663392709000618,
+        "transfer": 0.1412928749996354
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0036402499990799697,
+      "id": "66a7f2c2-c9a5-4337-8c22-8e5cf84d78fe",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.88289183300003
+    },
+    {
+      "client": 133,
+      "name": "validation-133-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 6.763526083001125,
+        "transfer": 0.14463620800052013,
+        "confirmation": 25.655520750000505
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.003653832998679718,
+      "id": "c55653c9-16f7-45b9-ab18-827928ca3b6e",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 62.68569466699955
+    },
+    {
+      "client": 134,
+      "name": "validation-134-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 13.86314345899882,
+        "transfer": 0.1598037909989216
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.00366799999937939,
+      "id": "9bf99591-b0fb-44da-ad53-322ed80a624e",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.125193624999156
+    },
+    {
+      "client": 135,
+      "name": "validation-135-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 2.763574917000369,
+        "transfer": 0.14040483399912773,
+        "confirmation": 20.970359082999494
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.003682791999381152,
+      "id": "2530391b-2de6-4650-9d9b-50028548c0e6",
+      "lastFileStatus": "done",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 53.96941304199936
+    },
+    {
+      "client": 136,
+      "name": "validation-136-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 5.564115707999008,
+        "transfer": 0.16155274999982794,
+        "confirmation": 24.72869250000076
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0036970419987483183,
+      "id": "91628da2-7b65-4a58-a640-718a81c0e526",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 60.56835516699903
+    },
+    {
+      "client": 137,
+      "name": "validation-137-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 2.8537772090003273,
+        "transfer": 0.2073673750001035,
+        "confirmation": 23.090942792001442
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0037162079988775076,
+      "id": "1117e2e4-7ea3-4720-93bc-ec4c7c080cc5",
+      "lastFileStatus": "processing",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 56.284428499999194
+    },
+    {
+      "client": 138,
+      "name": "validation-138-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 16.362302999999883,
+        "transfer": 0.15904262499861943
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.003733292000106303,
+      "id": "226b3eb9-db58-4774-bf04-557c1555aa6d",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.62565829199957
+    },
+    {
+      "client": 139,
+      "name": "validation-139-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 2.7730672089983273,
+        "transfer": 0.1490584579987626,
+        "confirmation": 24.646017167000537
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.003750249999939115,
+      "id": "123e947d-49c9-4a32-a38a-d6245f13b7f1",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 57.66116624999995
+    },
+    {
+      "client": 140,
+      "name": "validation-140-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 22.35355091600104,
+        "transfer": 0.1502765420009382
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0037655830001313007,
+      "id": "cfeac2c8-1e00-4267-8c61-620071860ec8",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.60119041699909
+    },
+    {
+      "client": 141,
+      "name": "validation-141-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 10.046661042000778,
+        "transfer": 0.13916345799952978,
+        "confirmation": 27.9958040420006
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.003781624998737243,
+      "id": "486a0229-44f5-47fa-8e5c-fd3b2ac33e50",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.27564108299885
+    },
+    {
+      "client": 142,
+      "name": "validation-142-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 0.952797541000109,
+        "transfer": 0.17258208300154365,
+        "confirmation": 22.32184070800031
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.003797207999014063,
+      "id": "79d96a49-3439-4bc5-8db2-aeb83758de03",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 53.577424832999895
+    },
+    {
+      "client": 143,
+      "name": "validation-143-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 6.869826207999722,
+        "transfer": 0.14610524999989138,
+        "confirmation": 24.833779500000674
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.003811582999333041,
+      "id": "0b1e9490-2a76-45a7-a37a-ada6500b1ce1",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 61.96671858300033
+    },
+    {
+      "client": 144,
+      "name": "validation-144-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 7.032036082999184,
+        "transfer": 0.14846854100142082,
+        "confirmation": 23.66989950000061
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0038429579999501584,
+      "id": "995b20d0-b922-4f61-8844-d3e5148cb735",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 60.95464912500029
+    },
+    {
+      "client": 145,
+      "name": "validation-145-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 2.7558379999991303,
+        "transfer": 0.1674738330002583,
+        "confirmation": 24.830377459000374
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.003826791999017587,
+      "id": "f38603c7-b3db-43c9-8a1f-7091618e6cf1",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 57.85023720800018
+    },
+    {
+      "client": 146,
+      "name": "validation-146-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 20.363730749999377,
+        "transfer": 0.14035908400001063
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0038587919989367947,
+      "id": "a7abf21d-d778-4e36-9d74-4db9498455a4",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.597223875000054
+    },
+    {
+      "client": 147,
+      "name": "validation-147-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 12.74804020800002,
+        "transfer": 0.15718829200159234,
+        "confirmation": 29.64476066700081
+      },
+      "statusChecks": 191,
+      "startOffsetSeconds": 0.0039019579999148846,
+      "id": "ededb3b6-952d-4d7e-b28d-6ce39cd4e587",
+      "lastFileStatus": "done",
+      "createdAt": "2026-11-26T22:53:07.440285+00:00",
+      "uploadedAt": "2026-11-26T22:53:37.440824+00:00",
+      "queuedAt": "2026-11-26T22:53:37.440824+00:00",
+      "startedAt": "2026-11-26T23:00:58.250541+00:00",
+      "processedAt": "2026-11-26T23:01:02.580275+00:00",
+      "attempts": 1,
+      "duplicate": false,
+      "status": "done",
+      "elapsedSeconds": 488.17804866699953
+    },
+    {
+      "client": 148,
+      "name": "validation-148-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 22.461984208999638,
+        "transfer": 0.1664819580000767
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0038729999996576225,
+      "id": "d45c83c8-8083-4be2-99ab-3c3edf5cc370",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.73655895800039
+    },
+    {
+      "client": 149,
+      "name": "validation-149-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 0.9456919160002144,
+        "transfer": 0.1783177090001118,
+        "confirmation": 21.339005707999604
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0038880829997651745,
+      "id": "7ad3c390-e390-4ace-8609-734bdb3cf337",
+      "lastFileStatus": "done",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.5866888749988
+    },
+    {
+      "client": 150,
+      "name": "validation-150-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 6.654984374999913,
+        "transfer": 0.19083862499974202,
+        "confirmation": 23.5085948750002
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.003933042000426212,
+      "id": "c65e7898-2261-4a89-851c-ce015814d7ee",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 60.47548941700006
+    },
+    {
+      "client": 151,
+      "name": "validation-151-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 0.867296250000436,
+        "transfer": 0.25415645800057973,
+        "confirmation": 22.433582749999914
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.003915833000064595,
+      "id": "e9d7db67-ca77-4459-9576-10bfbd86fd8c",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 53.68453587499971
+    },
+    {
+      "client": 152,
+      "name": "validation-152-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 6.543826958000864,
+        "transfer": 0.16180479200011177,
+        "confirmation": 25.8596335000002
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.003953125000407454,
+      "id": "e71755e1-ecc8-41e3-8858-c852e757b686",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 62.681570167000245
+    },
+    {
+      "client": 153,
+      "name": "validation-153-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 2.762340041999778,
+        "transfer": 0.15407816600054502,
+        "confirmation": 22.63079133300016
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.00396799999907671,
+      "id": "7bea0153-0398-4fbf-b21c-4300384a7a8c",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 55.66487037499974
+    },
+    {
+      "client": 154,
+      "name": "validation-154-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 6.857823499998631,
+        "transfer": 0.14964704100020754,
+        "confirmation": 26.558467582999583
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.003981916999691748,
+      "id": "bd0ad6bc-bb08-4180-a322-0d8d39ffac5b",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 63.68020083299962
+    },
+    {
+      "client": 155,
+      "name": "validation-155-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 5.865559834001033,
+        "transfer": 0.17309899999963818,
+        "confirmation": 24.511325167000905
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.004012874998807092,
+      "id": "14cc2a49-ae4b-4f90-a83a-117b72023e78",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 60.655143124999086
+    },
+    {
+      "client": 156,
+      "name": "validation-156-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 15.856884708000507,
+        "transfer": 0.14456383299875597
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004055082999911974,
+      "id": "ca75b085-a34a-4926-8efd-cc33ad2ae85c",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.08993204199942
+    },
+    {
+      "client": 157,
+      "name": "validation-157-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 12.647882249999384,
+        "transfer": 0.18361212499985413,
+        "confirmation": 29.31525345800037
+      },
+      "statusChecks": 287,
+      "startOffsetSeconds": 0.00407074999930046,
+      "id": "68d14113-6d2f-4ebc-a558-43961d079027",
+      "lastFileStatus": "done",
+      "createdAt": "2026-11-26T22:53:06.743136+00:00",
+      "uploadedAt": "2026-11-26T22:53:37.442850+00:00",
+      "queuedAt": "2026-11-26T22:53:37.442850+00:00",
+      "startedAt": "2026-11-26T23:04:29.660937+00:00",
+      "processedAt": "2026-11-26T23:04:33.669238+00:00",
+      "attempts": 1,
+      "duplicate": false,
+      "status": "done",
+      "elapsedSeconds": 698.1504922919994
+    },
+    {
+      "client": 158,
+      "name": "validation-158-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 16.37369395799942,
+        "transfer": 0.14536770800077647
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0040850829991541104,
+      "id": "cddd69b8-e24a-496c-8aca-1adaa0b0bf76",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.62508579200039
+    },
+    {
+      "client": 159,
+      "name": "validation-159-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 20.67592541599879,
+        "transfer": 0.1389299589991424
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0040994169994519325,
+      "id": "45d004c4-e87c-4690-90a9-530c4b033736",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.91948416699961
+    },
+    {
+      "client": 160,
+      "name": "validation-160-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 18.961553540999375,
+        "transfer": 0.18448054100008449
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004113957998924889,
+      "id": "84f767fc-efff-4ad2-a4a4-87fef443454a",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 49.24014174999866
+    },
+    {
+      "client": 161,
+      "name": "validation-161-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 20.565087583001514,
+        "transfer": 0.17916279200107965
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0041279580000264104,
+      "id": "a1e54c25-ddf1-42c6-812c-53d5512c81b2",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.84246691699991
+    },
+    {
+      "client": 162,
+      "name": "validation-162-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 9.469171665999966,
+        "transfer": 0.14638054200077022,
+        "confirmation": 28.34374708299947
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.004141457999139675,
+      "id": "73797471-9b1b-4812-9432-f62ec76d0aa2",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.11425879200033
+    },
+    {
+      "client": 163,
+      "name": "validation-163-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 16.36732587500046,
+        "transfer": 0.1658284580007603
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004157249999479973,
+      "id": "eb98315e-fa3e-4b47-bc8c-073f7e4d2067",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.639218500000425
+    },
+    {
+      "client": 164,
+      "name": "validation-164-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 5.565141000000949,
+        "transfer": 0.1466433749992575,
+        "confirmation": 23.34041166699899
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.004170999998677871,
+      "id": "8e4b609b-5bd6-4195-b7c1-89d704ca5a62",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 59.139556624999386
+    },
+    {
+      "client": 165,
+      "name": "validation-165-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 16.370242541999687,
+        "transfer": 0.1965932500006602
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004186041998764267,
+      "id": "0ea46c20-a909-420f-a51f-fdc89ad0126d",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.67265899999984
+    },
+    {
+      "client": 166,
+      "name": "validation-166-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 6.222123624998858,
+        "transfer": 0.1359939999983908,
+        "confirmation": 25.290191374999267
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.004202624999379623,
+      "id": "2a3e7910-4065-45b0-bb7d-7e2d0b3718ef",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 61.75336249999964
+    },
+    {
+      "client": 167,
+      "name": "validation-167-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 18.962647375001325,
+        "transfer": 0.14505158300016774
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004424208000273211,
+      "id": "dc767953-9dd3-4eea-bb55-3ef129071510",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 49.210861874998955
+    },
+    {
+      "client": 168,
+      "name": "validation-168-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 7.047316499998487,
+        "transfer": 0.15129033400080516,
+        "confirmation": 27.86462924999978
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.004499541999393841,
+      "id": "79762c2c-3a52-429d-8e9b-9a1b911028e6",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 65.1873543749989
+    },
+    {
+      "client": 169,
+      "name": "validation-169-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 11.248806457999308,
+        "transfer": 0.1450942910014419,
+        "confirmation": 27.968160250000437
+      },
+      "statusChecks": 211,
+      "startOffsetSeconds": 0.004517207999015227,
+      "id": "3e88e562-9cf6-4e07-82d7-5e2773717342",
+      "lastFileStatus": "done",
+      "createdAt": "2026-11-26T22:53:05.337669+00:00",
+      "uploadedAt": "2026-11-26T22:53:33.951069+00:00",
+      "queuedAt": "2026-11-26T22:53:33.951069+00:00",
+      "startedAt": "2026-11-26T23:01:40.690956+00:00",
+      "processedAt": "2026-11-26T23:01:44.668889+00:00",
+      "attempts": 1,
+      "duplicate": false,
+      "status": "done",
+      "elapsedSeconds": 530.9877054999997
+    },
+    {
+      "client": 170,
+      "name": "validation-170-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 20.454101500001343,
+        "transfer": 0.152646292001009
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004532791999736219,
+      "id": "f5a9e417-afea-4e8f-8004-abf13a643ffd",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.7373479580001
+    },
+    {
+      "client": 171,
+      "name": "validation-171-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 12.57613208300063,
+        "transfer": 0.18488095799875737,
+        "confirmation": 29.096156290999716
+      },
+      "statusChecks": 178,
+      "startOffsetSeconds": 0.004562082998745609,
+      "id": "9d54c918-e8df-4a00-b6f8-507f726dbd69",
+      "lastFileStatus": "done",
+      "createdAt": "2026-11-26T22:53:06.748341+00:00",
+      "uploadedAt": "2026-11-26T22:53:37.142515+00:00",
+      "queuedAt": "2026-11-26T22:53:37.142515+00:00",
+      "startedAt": "2026-11-26T23:00:28.701696+00:00",
+      "processedAt": "2026-11-26T23:00:32.750443+00:00",
+      "attempts": 1,
+      "duplicate": false,
+      "status": "done",
+      "elapsedSeconds": 457.3616334170001
+    },
+    {
+      "client": 172,
+      "name": "validation-172-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 6.0730125840000255,
+        "transfer": 0.27889616699940234,
+        "confirmation": 24.199807458000578
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.004217249999783235,
+      "id": "f6ab5c12-779b-4f4b-859f-e6cd59b48eea",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 60.67318629199872
+    },
+    {
+      "client": 173,
+      "name": "validation-173-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 17.660705374999452,
+        "transfer": 0.15161475000059
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004231541999615729,
+      "id": "8583cd05-c4e4-46c0-997b-be967493fe0d",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 47.90562387499995
+    },
+    {
+      "client": 174,
+      "name": "validation-174-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 11.855091542000082,
+        "transfer": 0.14959229200030677,
+        "confirmation": 26.957819915998698
+      },
+      "statusChecks": 148,
+      "startOffsetSeconds": 0.004245124999215477,
+      "id": "ae887ac5-99f1-4e48-9750-cebc10a1c06f",
+      "lastFileStatus": "done",
+      "createdAt": "2026-11-26T22:53:06.340586+00:00",
+      "uploadedAt": "2026-11-26T22:53:33.837864+00:00",
+      "queuedAt": "2026-11-26T22:53:33.837864+00:00",
+      "startedAt": "2026-11-26T22:59:20.572396+00:00",
+      "processedAt": "2026-11-26T22:59:24.583030+00:00",
+      "attempts": 1,
+      "duplicate": false,
+      "status": "done",
+      "elapsedSeconds": 391.0517580830001
+    },
+    {
+      "client": 175,
+      "name": "validation-175-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 2.7612339589995827,
+        "transfer": 0.1523055840007146,
+        "confirmation": 25.04184258299938
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.004258999999365187,
+      "id": "b254aef0-06a8-4eb0-bd19-17fee4ba87bf",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 58.05345020799905
+    },
+    {
+      "client": 176,
+      "name": "validation-176-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 8.455948041000738,
+        "transfer": 0.134430792000785,
+        "confirmation": 21.766269959000056
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.004273208000086015,
+      "id": "dc829c59-3b38-4508-9e33-20c375e130ef",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 60.47652758299955
+    },
+    {
+      "client": 177,
+      "name": "validation-177-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 2.855781999998726,
+        "transfer": 0.14655716700144694,
+        "confirmation": 24.557192792000933
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0042867499996646075,
+      "id": "52c0b732-6df7-4108-8943-f864d1adb120",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 57.69124324999939
+    },
+    {
+      "client": 178,
+      "name": "validation-178-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 7.010693541000364,
+        "transfer": 0.15773779200026183,
+        "confirmation": 27.28609300000062
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0043006670002796454,
+      "id": "66b1bd06-4470-407e-ac14-c7ef6c213f55",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 64.56729158300004
+    },
+    {
+      "client": 179,
+      "name": "validation-179-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 6.847598208998534,
+        "transfer": 0.1644120410001051,
+        "confirmation": 26.639165250000588
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.004317124999943189,
+      "id": "ddb82ae8-2a10-4188-bcf3-df5160ca20fe",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 63.74682237500019
+    },
+    {
+      "client": 180,
+      "name": "validation-180-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 13.6534190830007,
+        "transfer": 0.19080920799933665
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0043337079987395555,
+      "id": "efc56cce-1326-4b92-af63-e183b29d6908",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 43.96663104199979
+    },
+    {
+      "client": 181,
+      "name": "validation-181-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 16.662009333998867,
+        "transfer": 0.14859849999993457
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0043473749992699595,
+      "id": "d9b1aab5-b817-4135-9c3a-398deb71f437",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.906341332998636
+    },
+    {
+      "client": 182,
+      "name": "validation-182-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 6.473221958000067,
+        "transfer": 0.14196766700115404,
+        "confirmation": 24.23962154200126
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0043770419997599674,
+      "id": "72b310d5-6669-4a18-91ea-8a28d5af844e",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 60.953850500000044
+    },
+    {
+      "client": 183,
+      "name": "validation-183-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 6.859216166998522,
+        "transfer": 0.14954095899884123,
+        "confirmation": 26.55773445900013
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0043913749996136175,
+      "id": "727b4d1f-ce12-4266-9218-1b9bbb65a2c1",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 63.664439041998776
+    },
+    {
+      "client": 184,
+      "name": "validation-184-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 18.856141082998874,
+        "transfer": 0.13741154200033634
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0044062079996365355,
+      "id": "5d87381d-3662-4604-b100-5e3edebb42e1",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 49.09444766699926
+    },
+    {
+      "client": 185,
+      "name": "validation-185-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 7.263671333001184,
+        "transfer": 0.14443208299962862,
+        "confirmation": 27.656186165999316
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.004453292000107467,
+      "id": "53ddd461-aa19-492b-badd-96875932e428",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 65.17118529199979
+    },
+    {
+      "client": 186,
+      "name": "validation-186-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 9.354403542,
+        "transfer": 0.13663179200011655,
+        "confirmation": 25.571246790999794
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.004439250000359607,
+      "id": "169a5334-d841-4c4b-bc4e-9e6893d272c8",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 65.16844379199938
+    },
+    {
+      "client": 187,
+      "name": "validation-187-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 0.8662818329994479,
+        "transfer": 0.23319449999871722,
+        "confirmation": 21.260971542000334
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.004469624998819199,
+      "id": "86b5d003-992a-4de3-a679-18ffac48f3c5",
+      "lastFileStatus": "done",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.474316374999034
+    },
+    {
+      "client": 188,
+      "name": "validation-188-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 18.960689416000605,
+        "transfer": 0.13892370800022036
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004484541999772773,
+      "id": "fbbb510d-7657-468f-a22d-2a30f15c18b0",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 49.204947000000175
+    },
+    {
+      "client": 189,
+      "name": "validation-189-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 11.94996216599975,
+        "transfer": 0.15000970799883362,
+        "confirmation": 26.156810208000024
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.00492895800016413,
+      "id": "410dd1dc-c501-4097-818d-1cfdfe9da1f9",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.35768329199891
+    },
+    {
+      "client": 190,
+      "name": "validation-190-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 12.748448040998483,
+        "transfer": 0.15284824999980628
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004829916999369743,
+      "id": "b2999336-9307-4a2c-bfe5-c065dfa44356",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.99287579199881
+    },
+    {
+      "client": 191,
+      "name": "validation-191-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 17.65890133299945,
+        "transfer": 0.14811058399936883
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004547332999209175,
+      "id": "a4e50fee-4e5c-4214-a9f5-b863c8e13684",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 47.89682858299966
+    },
+    {
+      "client": 192,
+      "name": "validation-192-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 2.8574768750004296,
+        "transfer": 0.2021126669988007,
+        "confirmation": 27.499506416999793
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.004589999998643179,
+      "id": "94a01596-6cd0-4594-8f1a-1662c6f7ff5c",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 60.667192791999696
+    },
+    {
+      "client": 193,
+      "name": "validation-193-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 9.445725207999203,
+        "transfer": 0.17790366700137383,
+        "confirmation": 27.635236166999675
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.004576166998958797,
+      "id": "21519b0c-8cb3-493a-b3d3-ed7dae598067",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 67.3494201249996
+    },
+    {
+      "client": 194,
+      "name": "validation-194-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 20.56864516600035,
+        "transfer": 0.17458883299877925
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004605791998983477,
+      "id": "b2f0b013-3136-4151-8b20-4c991755d312",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.85809808299928
+    },
+    {
+      "client": 195,
+      "name": "validation-195-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 22.45530645799954,
+        "transfer": 0.19567587500023365
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004620042000169633,
+      "id": "b63e3644-a03e-4ecb-b461-b18781898dae",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.751221917000294
+    },
+    {
+      "client": 196,
+      "name": "validation-196-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 12.760148999999728,
+        "transfer": 0.16907762499977252
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004636374998881365,
+      "id": "2db8b318-835a-4cae-a820-9345b83ab2a8",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 43.04905266700007
+    },
+    {
+      "client": 197,
+      "name": "validation-197-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 12.767614541999137,
+        "transfer": 0.17124416599835968
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004650791999665671,
+      "id": "2fb6b06d-997e-40b9-8fc5-7c3aa11ece7a",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 43.04606920799961
+    },
+    {
+      "client": 198,
+      "name": "validation-198-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 16.150120624999545,
+        "transfer": 0.15916124999966996
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004665624999688589,
+      "id": "f6c56a85-4bd7-49a7-867a-38cb828b32b2",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.403794916999686
+    },
+    {
+      "client": 199,
+      "name": "validation-199-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 12.645793584000785,
+        "transfer": 0.16064791700046044
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004679874999055755,
+      "id": "30e4c355-dd84-4242-9954-f89f0b03a6d8",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.91771012499885
+    },
+    {
+      "client": 200,
+      "name": "validation-200-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 18.85841745899961,
+        "transfer": 0.14911958299853723
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004693999999290099,
+      "id": "ea8e20de-0c4b-4b93-ae38-fde00f6b72ac",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 49.10780358299962
+    },
+    {
+      "client": 201,
+      "name": "validation-201-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 16.75403329099936,
+        "transfer": 0.1270628750007745
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004709499999080435,
+      "id": "386be1f9-cea0-4f29-9e93-bb2742734564",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.99338445799913
+    },
+    {
+      "client": 202,
+      "name": "validation-202-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 9.869831500000146,
+        "transfer": 0.1719055000012304,
+        "confirmation": 27.912303167000573
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.004739124999105115,
+      "id": "d34e8002-ee26-4300-91fd-dd8b7b2e8302",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.11542783299956
+    },
+    {
+      "client": 203,
+      "name": "validation-203-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 9.36642533399936,
+        "transfer": 0.14796095799829345,
+        "confirmation": 25.438933208999515
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.004754833000333747,
+      "id": "5c2af393-c2f5-4137-a0c4-031c9cf1bb02",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 65.05300174999866
+    },
+    {
+      "client": 204,
+      "name": "validation-204-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 17.651274874999217,
+        "transfer": 0.1384539999999106
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0047692079988337355,
+      "id": "fe610c4d-fc01-4c4d-87bb-8e2fa54a7894",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 47.88645629199891
+    },
+    {
+      "client": 205,
+      "name": "validation-205-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 16.450917458998447,
+        "transfer": 0.16148512499967183
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004783874999702675,
+      "id": "779634b9-1929-4fd8-b35f-653eb210f1a4",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.70860741700017
+    },
+    {
+      "client": 206,
+      "name": "validation-206-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 16.365304416000072,
+        "transfer": 0.14492412499930651
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0047990419989218935,
+      "id": "56397a9c-a3c0-42ea-8cbb-fbef3a92e364",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.60892312499891
+    },
+    {
+      "client": 207,
+      "name": "validation-207-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 16.151810958999704,
+        "transfer": 0.15465170900097291
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0048141249990294455,
+      "id": "e8776500-0ab7-403e-afcf-8dbe21a76e78",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.402754957998695
+    },
+    {
+      "client": 208,
+      "name": "validation-208-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 16.362995209001383,
+        "transfer": 0.19011204200069187
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004844375000175205,
+      "id": "e937064f-238c-479a-aac1-e4e9ca323f47",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.67473641699871
+    },
+    {
+      "client": 209,
+      "name": "validation-209-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 22.453951874998893,
+        "transfer": 0.1744560419992922
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004888166999080568,
+      "id": "4fc801ff-9d19-4fcb-8e37-3086ceca12a9",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.73740783299945
+    },
+    {
+      "client": 210,
+      "name": "validation-210-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 20.66559000000052,
+        "transfer": 0.13935250000031374
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004904374998659478,
+      "id": "ebb1c3ac-c2e5-44cf-abaf-b1d0ef226783",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.91237929199997
+    },
+    {
+      "client": 211,
+      "name": "validation-211-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 16.367414583000937,
+        "transfer": 0.32164949999969394
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.00494595799864328,
+      "id": "e7eadd26-8a06-4e03-85dd-b53d376c9760",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.78578062499946
+    },
+    {
+      "client": 212,
+      "name": "validation-212-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 6.9633537080007955,
+        "transfer": 0.14636829200026114,
+        "confirmation": 25.45032212499973
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.004961917000400717,
+      "id": "1b185f38-66eb-46b2-88ad-7f56be9d5e0e",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 62.67955204200007
+    },
+    {
+      "client": 213,
+      "name": "validation-213-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 20.356234082999435,
+        "transfer": 0.14380691699989256
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0049784169987106,
+      "id": "3ac278ae-9362-4b0b-ae73-6078007b5f22",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.61561400000028
+    },
+    {
+      "client": 214,
+      "name": "validation-214-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 20.557181082998795,
+        "transfer": 0.24713875000088592
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.004993041999114212,
+      "id": "f5564b11-88f0-4a65-9562-b5c843f3c47e",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.89646495799934
+    },
+    {
+      "client": 215,
+      "name": "validation-215-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 22.458659042000363,
+        "transfer": 0.16750087500076916
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005007542000385001,
+      "id": "613e7a1b-0c54-4d4c-beea-3dc398197f39",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.73097729199981
+    },
+    {
+      "client": 216,
+      "name": "validation-216-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 13.749650624999049,
+        "transfer": 0.16024566600026446
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005021957998906146,
+      "id": "54d7eb92-d13e-4d78-9a02-99568187dbf2",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.00835795799867
+    },
+    {
+      "client": 217,
+      "name": "validation-217-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 20.46991679200073,
+        "transfer": 0.14348120800059405
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0050366670002404135,
+      "id": "bbac83d0-871b-47b3-aac0-61835213a1a5",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.71638145799989
+    },
+    {
+      "client": 218,
+      "name": "validation-218-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 5.75782770799924,
+        "transfer": 0.17904429199916194,
+        "confirmation": 25.717188042001
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.005051874999480788,
+      "id": "3b7d12ec-9120-41e5-8294-a7580d21bdef",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 61.75229454199871
+    },
+    {
+      "client": 219,
+      "name": "validation-219-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 12.05804312500004,
+        "transfer": 0.14821679200031213
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005069875000117463,
+      "id": "33ce973b-5e3c-47cd-964f-82e0dd8ce2f9",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.315554124999835
+    },
+    {
+      "client": 220,
+      "name": "validation-220-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 7.054976916999294,
+        "transfer": 0.15918983300070977,
+        "confirmation": 23.440678791999744
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.005085249998955987,
+      "id": "39c73fa5-be9d-4c64-9534-bc6b8c79bd31",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 60.76069637500041
+    },
+    {
+      "client": 221,
+      "name": "validation-221-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 17.56984329199986,
+        "transfer": 0.1477274579992809
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005100124999444233,
+      "id": "563ce04f-5426-4a2f-af86-0da1bdc694df",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 47.825263417000315
+    },
+    {
+      "client": 222,
+      "name": "validation-222-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 20.669083957998737,
+        "transfer": 0.1801435830002447
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005132207999849925,
+      "id": "f715a691-e948-430a-aac5-bc5794385838",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.948680957999386
+    },
+    {
+      "client": 223,
+      "name": "validation-223-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 9.466717916999187,
+        "transfer": 0.16489187499973923,
+        "confirmation": 28.320185000000492
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.005149374999746215,
+      "id": "e62125d0-f867-4207-a574-c01c22824622",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.1128821250004
+    },
+    {
+      "client": 224,
+      "name": "validation-224-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 18.855964500000482,
+        "transfer": 0.15058837499964284
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005164374999367283,
+      "id": "e7df0472-3623-45fb-b99d-7f56c3e9bb14",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 49.095498249998855
+    },
+    {
+      "client": 225,
+      "name": "validation-225-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 13.655493042000671,
+        "transfer": 0.16093687499960652
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005180541998925037,
+      "id": "092675c2-6398-4a5e-9af5-75fe89235646",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 43.913141791999806
+    },
+    {
+      "client": 226,
+      "name": "validation-226-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 16.15655095800139,
+        "transfer": 0.1547379590010678
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.00519558300038625,
+      "id": "fd3c4876-b9e2-4689-a067-c2e3e6a68d0d",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.40973333299917
+    },
+    {
+      "client": 227,
+      "name": "validation-227-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 10.96459537499868,
+        "transfer": 0.17322470799990697,
+        "confirmation": 27.318705749999936
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.005211749999944004,
+      "id": "0b39d4f7-86f8-4086-9fc2-cd5f03145996",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.55687462499918
+    },
+    {
+      "client": 228,
+      "name": "validation-228-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 16.370168584000567,
+        "transfer": 0.1443139169987262
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005227999999988242,
+      "id": "70dd2ac6-9175-4e82-b252-d9cd5c60300e",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.6066394999998
+    },
+    {
+      "client": 229,
+      "name": "validation-229-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 22.501973624999664,
+        "transfer": 0.1414386670003296
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005242791999990004,
+      "id": "f005ab98-2197-4188-99a2-67cae34e0309",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.73261991700019
+    },
+    {
+      "client": 230,
+      "name": "validation-230-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 7.165550333000283,
+        "transfer": 0.1484780419996241,
+        "confirmation": 25.23898016699968
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.005259083000055398,
+      "id": "bfdccda1-f6c2-418a-9721-c4fb4c712347",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 62.6584129999992
+    },
+    {
+      "client": 231,
+      "name": "validation-231-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 18.75938566699915,
+        "transfer": 0.13238783400083776
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005274249999274616,
+      "id": "91593309-acc4-4cb0-8c3c-4b4b36cbe39c",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 48.98743929199918
+    },
+    {
+      "client": 232,
+      "name": "validation-232-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 9.859840334000182,
+        "transfer": 0.16306387500117125,
+        "confirmation": 28.936721583999315
+      },
+      "statusChecks": 114,
+      "startOffsetSeconds": 0.005288624999593594,
+      "id": "92bcab7d-4cce-4efc-bb56-65a7fc15ef8f",
+      "lastFileStatus": "done",
+      "createdAt": "2026-11-26T22:53:04.939690+00:00",
+      "uploadedAt": "2026-11-26T22:53:33.837699+00:00",
+      "queuedAt": "2026-11-26T22:53:33.837699+00:00",
+      "startedAt": "2026-11-26T22:58:08.391035+00:00",
+      "processedAt": "2026-11-26T22:58:12.386990+00:00",
+      "attempts": 1,
+      "duplicate": false,
+      "status": "done",
+      "elapsedSeconds": 317.05586112499986
+    },
+    {
+      "client": 233,
+      "name": "validation-233-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 8.462837332999698,
+        "transfer": 0.15920812500007742,
+        "confirmation": 26.442791666999256
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.005302542000208632,
+      "id": "48fc03e9-3045-4277-a14c-5d677e2bfeeb",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 65.1663137079995
+    },
+    {
+      "client": 234,
+      "name": "validation-234-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 8.276513083001191,
+        "transfer": 0.1663040829989768,
+        "confirmation": 23.51436329199896
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.005318041999998968,
+      "id": "649896f9-37ca-471e-a215-8ad453231ede",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 62.084776624998995
+    },
+    {
+      "client": 235,
+      "name": "validation-235-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 14.552090625000346,
+        "transfer": 0.1642546670009324
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005334457999197184,
+      "id": "a2ba2bdb-14ef-4c8d-bbfe-822c801ce73e",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.80825491699943
+    },
+    {
+      "client": 236,
+      "name": "validation-236-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 11.750823250000394,
+        "transfer": 0.16223879099925398,
+        "confirmation": 26.14578312499907
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0053509169993049,
+      "id": "6697ecb6-411c-4992-811d-175fca2686fd",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.18944824999926
+    },
+    {
+      "client": 237,
+      "name": "validation-237-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 13.677689374999318,
+        "transfer": 0.13864091600044048
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.00536649999958172,
+      "id": "11864034-09a1-49ea-acbd-a6ed1242b404",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 43.91671504199985
+    },
+    {
+      "client": 238,
+      "name": "validation-238-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 20.56458675000067,
+        "transfer": 0.1394845830000122
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005381832999773906,
+      "id": "99ad4a81-848f-483f-a9ed-1016a53859be",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.80810025000028
+    },
+    {
+      "client": 239,
+      "name": "validation-239-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 16.3613212500004,
+        "transfer": 0.3279456250002113
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005398375000368105,
+      "id": "57812a84-0a23-4d68-b869-ea4fa354aebb",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.82058979199974
+    },
+    {
+      "client": 240,
+      "name": "validation-240-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 20.652274084000965,
+        "transfer": 0.14499179100130277
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005413374999989173,
+      "id": "41717e1e-c103-43c2-abab-6bd81f5ee5c8",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.88961237500007
+    },
+    {
+      "client": 241,
+      "name": "validation-241-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 12.056216916000267,
+        "transfer": 0.14899925000099756
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.00542762499935634,
+      "id": "20ac8567-cb0f-4b3c-b7c0-dda6908781f3",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.30488337499992
+    },
+    {
+      "client": 242,
+      "name": "validation-242-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 22.473090458001025,
+        "transfer": 0.16770070800157555
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0054420420001406455,
+      "id": "b8e74232-13f7-4809-833f-b747681f4edb",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.748089082999286
+    },
+    {
+      "client": 243,
+      "name": "validation-243-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 12.753017707998879,
+        "transfer": 0.17622612499872048
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005456832999698236,
+      "id": "c9d23ad9-e78d-4da8-ae1d-bfd8054298bb",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 43.03919487500025
+    },
+    {
+      "client": 244,
+      "name": "validation-244-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 18.960843165999904,
+        "transfer": 0.14529445900006976
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005471208000017214,
+      "id": "ac0324a2-49dc-4c5b-8062-19cfbafb072b",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 49.20395683300012
+    },
+    {
+      "client": 245,
+      "name": "validation-245-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 22.467098875000374,
+        "transfer": 0.16527716599921405
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005501042000105372,
+      "id": "e8657f31-e54d-4ced-a7f9-e6027f78c8bd",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 52.741536542000176
+    },
+    {
+      "client": 246,
+      "name": "validation-246-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 10.857104957998672,
+        "transfer": 0.17770383300012327,
+        "confirmation": 27.33981712500099
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.00551479199930327,
+      "id": "c2cc9009-3243-495c-8696-ec244d26a109",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.4822882919998
+    },
+    {
+      "client": 247,
+      "name": "validation-247-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 14.845213917000365,
+        "transfer": 0.16604520799955935
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005531541999516776,
+      "id": "2bb08674-90ba-47fe-9d85-4b63356dd225",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 45.09663308299969
+    },
+    {
+      "client": 248,
+      "name": "validation-248-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 6.652578249999351,
+        "transfer": 0.19171520800045982,
+        "confirmation": 28.109808207998867
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.005546624999624328,
+      "id": "5c4d9d21-78b6-4ed1-84c0-652e213f6442",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 65.05672179199973
+    },
+    {
+      "client": 249,
+      "name": "validation-249-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 7.050679874999332,
+        "transfer": 0.1435068750015489,
+        "confirmation": 24.755097708000903
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.005560874998991494,
+      "id": "5f3840ec-89d2-4e0a-9c1b-c2b63cb2c8df",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 62.05402262499956
+    },
+    {
+      "client": 250,
+      "name": "validation-250-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 10.862992542000939,
+        "transfer": 0.17078625000067404,
+        "confirmation": 27.34163824999996
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.005576874998951098,
+      "id": "8bf58b60-5cdc-429a-b577-48bd180805aa",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.48407504199895
+    },
+    {
+      "client": 251,
+      "name": "validation-251-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 20.452171707998787,
+        "transfer": 0.1785417499995674
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005592957999397186,
+      "id": "25012fca-a500-459d-9e51-9f1a24cabad4",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.733887291999054
+    },
+    {
+      "client": 252,
+      "name": "validation-252-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 17.65859320799973,
+        "transfer": 0.1514847500002361
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005612666998786153,
+      "id": "8bbe6ff6-16da-46d4-a7c1-a01532098432",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 47.90929649999998
+    },
+    {
+      "client": 253,
+      "name": "validation-253-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 9.050477208000302,
+        "transfer": 0.17485108400069294,
+        "confirmation": 27.833906624999145
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.005627499998809071,
+      "id": "d8a46c9d-a9e4-4ba6-9e07-71145168d60a",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 67.17929204199936
+    },
+    {
+      "client": 254,
+      "name": "validation-254-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 11.749779207999381,
+        "transfer": 0.1402157909997186,
+        "confirmation": 26.455690667000454
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.005643999998937943,
+      "id": "24d4ff30-1737-49fe-953b-806651a3e695",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.45686962499894
+    },
+    {
+      "client": 255,
+      "name": "validation-255-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 17.660137582999596,
+        "transfer": 0.15223975000117207
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0056608329996379325,
+      "id": "1a1570c7-1981-4285-8556-a2ceb32b824d",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 47.911330167000415
+    },
+    {
+      "client": 256,
+      "name": "validation-256-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 18.656658375000916,
+        "transfer": 0.14874041700022644
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0056774579988996265,
+      "id": "f39cb85d-d48d-4fed-8e2c-2f0c29420665",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 48.91937104200042
+    },
+    {
+      "client": 257,
+      "name": "validation-257-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 14.753133792000881,
+        "transfer": 0.15784504200019
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005691332999049337,
+      "id": "29baa12a-262b-4f77-9519-9bf20b5e8787",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 45.02161754199915
+    },
+    {
+      "client": 258,
+      "name": "validation-258-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 13.059302749999915,
+        "transfer": 0.13609195800017915
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005705457999283681,
+      "id": "054f2688-4f9a-494d-af1d-5ad30541d495",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 43.31953854200037
+    },
+    {
+      "client": 259,
+      "name": "validation-259-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 9.855337125000005,
+        "transfer": 0.14726033400074812,
+        "confirmation": 27.946493124998597
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.00572716699934972,
+      "id": "421a1f15-5360-40ac-bd1f-f2dc59854cd0",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.12370758299949
+    },
+    {
+      "client": 260,
+      "name": "validation-260-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 20.468406291000065,
+        "transfer": 0.18076133399881655
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005742457999076578,
+      "id": "5c0c9901-7d47-4c5c-8c68-8f1ac87c27ef",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.74990324999999
+    },
+    {
+      "client": 261,
+      "name": "validation-261-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 9.052773416999116,
+        "transfer": 0.19526370800122095,
+        "confirmation": 26.117945125000915
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.005756874999860884,
+      "id": "0f90656c-e14a-4d4e-8dcd-659472292b85",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 65.48029670799951
+    },
+    {
+      "client": 262,
+      "name": "validation-262-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 9.64780675000111,
+        "transfer": 0.14226324999981443,
+        "confirmation": 28.57341516700035
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.005771500000264496,
+      "id": "5849add8-6bdb-4203-afe3-38f890ae9e33",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.45468029199947
+    },
+    {
+      "client": 263,
+      "name": "validation-263-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 12.678328292000515,
+        "transfer": 0.19459691700103576
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005786207999335602,
+      "id": "c3d35f17-7b37-4751-93b3-9673e4298d5c",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.97960270799922
+    },
+    {
+      "client": 264,
+      "name": "validation-264-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 12.054998499999783,
+        "transfer": 0.16483837499981746
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0058064169988938374,
+      "id": "9439dfaf-315e-4841-8041-04da71fd2e5f",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.33540141699996
+    },
+    {
+      "client": 265,
+      "name": "validation-265-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 13.959230582999226,
+        "transfer": 0.15010108400019817
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005828249999467516,
+      "id": "5dc37d3e-aa56-41c9-bc0a-0fb2a04acac2",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.23163329199997
+    },
+    {
+      "client": 266,
+      "name": "validation-266-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 16.152327374999004,
+        "transfer": 0.22494162500152015
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005850666999322129,
+      "id": "f79defed-9aa5-4f84-b799-13e8faec103e",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.4704061249995
+    },
+    {
+      "client": 267,
+      "name": "validation-267-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 9.552067915999942,
+        "transfer": 0.15910287500082632,
+        "confirmation": 28.53788558299857
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.00587433299915574,
+      "id": "87b486bf-8269-41c4-a4b1-27d92703db22",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.3601502499987
+    },
+    {
+      "client": 268,
+      "name": "validation-268-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 18.958754207998936,
+        "transfer": 0.16963762500017765
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005913291999604553,
+      "id": "49605997-be8f-4a40-ad79-08ea84fc9fe2",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 49.22269970799971
+    },
+    {
+      "client": 269,
+      "name": "validation-269-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 20.570861917000002,
+        "transfer": 0.14941729199927067
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005934625000008964,
+      "id": "a195dcca-18b3-4ba9-a83f-639766ef8fab",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.82506837499932
+    },
+    {
+      "client": 270,
+      "name": "validation-270-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 20.571429540999816,
+        "transfer": 0.177433208000366
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005955167000138317,
+      "id": "4d3fc07b-58fe-4690-9915-52b2d1d159c2",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.86757079199924
+    },
+    {
+      "client": 271,
+      "name": "validation-271-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 20.562535000000935,
+        "transfer": 0.19267883300017274
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005979333000141196,
+      "id": "14ba3196-8a5f-447c-ba26-5f7f99c75daf",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.84505362500022
+    },
+    {
+      "client": 272,
+      "name": "validation-272-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 12.056248000000778,
+        "transfer": 0.1388807090006594
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.005998749998980202,
+      "id": "177390cb-da04-429f-907e-4cd67aac10eb",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.380189166999116
+    },
+    {
+      "client": 273,
+      "name": "validation-273-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 20.148323416000494,
+        "transfer": 0.17061412499970174
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.006017292000251473,
+      "id": "30d8d011-41c9-4654-9c57-28c40f31bb8d",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.43408470800023
+    },
+    {
+      "client": 274,
+      "name": "validation-274-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 9.244184834000407,
+        "transfer": 0.14104425000004994,
+        "confirmation": 25.575395916999696
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0060426250001910375,
+      "id": "99117f13-0f7f-483a-b672-4e411707e121",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 65.06863587499902
+    },
+    {
+      "client": 275,
+      "name": "validation-275-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 9.251279665999391,
+        "transfer": 0.1561747079995257,
+        "confirmation": 27.144496708000588
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.006064707999030361,
+      "id": "3531eb69-900c-4eef-9c67-4545531d4817",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 66.67430262499875
+    },
+    {
+      "client": 276,
+      "name": "validation-276-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 12.146299459000147,
+        "transfer": 0.13520324999990407
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0060826249991805525,
+      "id": "ee3cee85-5c83-4847-ba4b-891a4adc882e",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 42.37771333300043
+    },
+    {
+      "client": 277,
+      "name": "validation-277-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 17.448397291998845,
+        "transfer": 0.15952979099893128
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.006103583000367507,
+      "id": "0dcf0fdb-5ee9-479b-a35c-8a6f4cdee3bb",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 47.70883720799975
+    },
+    {
+      "client": 278,
+      "name": "validation-278-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 15.949697915999423,
+        "transfer": 0.21653041700119502
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.006122916998720029,
+      "id": "11e304ee-cbfe-479c-8673-aab40ef5768b",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.26446874999965
+    },
+    {
+      "client": 279,
+      "name": "validation-279-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 9.465054250000321,
+        "transfer": 0.2183313330006058,
+        "confirmation": 28.570604250000542
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.006146957999590086,
+      "id": "1e8e4678-c421-4d0d-afd6-993ff150b0b6",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.37571824999941
+    },
+    {
+      "client": 280,
+      "name": "validation-280-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 11.847952459000226,
+        "transfer": 0.16316995899978792,
+        "confirmation": 26.35326087499925
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0061641669999517035,
+      "id": "2ae4262a-439d-4f84-9511-6959e8d5048e",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 68.46275654199962
+    },
+    {
+      "client": 281,
+      "name": "validation-281-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 13.844094041998687,
+        "transfer": 0.15544558399960806
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.006185124999319669,
+      "id": "8ba8db6d-352f-42fd-8177-1153c89adb8e",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.09421474999908
+    },
+    {
+      "client": 282,
+      "name": "validation-282-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 11.160135832999003,
+        "transfer": 0.1514986250003858
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.006204457999047008,
+      "id": "4c8bd9af-f392-4d66-a7fd-6986e9696a4f",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 41.44209937499909
+    },
+    {
+      "client": 283,
+      "name": "validation-283-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 19.242427665998548,
+        "transfer": 0.180426750001061
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0062558329991588835,
+      "id": "a76d07e4-5ef8-4bb8-b972-3cf333a2d12c",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 49.51979995799957
+    },
+    {
+      "client": 284,
+      "name": "validation-284-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 11.045930624999528,
+        "transfer": 0.14823375000014494,
+        "confirmation": 28.25974216599934
+      },
+      "statusChecks": 195,
+      "startOffsetSeconds": 0.006280166999204084,
+      "id": "e4af64ee-0aff-499e-a3eb-0fd7eacef6b5",
+      "lastFileStatus": "done",
+      "createdAt": "2026-11-26T22:53:05.143758+00:00",
+      "uploadedAt": "2026-11-26T22:53:33.946632+00:00",
+      "queuedAt": "2026-11-26T22:53:33.946632+00:00",
+      "startedAt": "2026-11-26T23:01:07.050511+00:00",
+      "processedAt": "2026-11-26T23:01:11.050559+00:00",
+      "attempts": 1,
+      "duplicate": false,
+      "status": "done",
+      "elapsedSeconds": 496.2012650830002
+    },
+    {
+      "client": 285,
+      "name": "validation-285-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 20.460108999999647,
+        "transfer": 0.1487789580005483
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.006299791999481386,
+      "id": "1961230c-10f3-4619-a2ab-9310a5cf37e8",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.70136233300036
+    },
+    {
+      "client": 286,
+      "name": "validation-286-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 12.846787165999558,
+        "transfer": 0.15198058399982983
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0063209170002664905,
+      "id": "18880ea9-0b05-46ae-a5cd-43fd9d9e948a",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 43.0846095830002
+    },
+    {
+      "client": 287,
+      "name": "validation-287-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 8.44866170900059,
+        "transfer": 0.14662337499976275,
+        "confirmation": 25.05531562500073
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.006337458000416518,
+      "id": "0f184532-67fa-4de0-93dd-bd605b4c2e3c",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 63.75970433299881
+    },
+    {
+      "client": 288,
+      "name": "validation-288-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 9.46310474999882,
+        "transfer": 0.1412289999989298,
+        "confirmation": 26.74263191600039
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.0063609169992560055,
+      "id": "4b832e84-a482-47f9-88ce-2dc523471659",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 66.45232379200024
+    },
+    {
+      "client": 289,
+      "name": "validation-289-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 13.74727512500067,
+        "transfer": 0.15311016599844152
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.006380541999533307,
+      "id": "8c1e2e30-50c0-49a8-b06f-76ff7b90b37d",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.012875541999165
+    },
+    {
+      "client": 290,
+      "name": "validation-290-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 6.847016958001404,
+        "transfer": 0.14367470900106127,
+        "confirmation": 28.078769916000965
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.00641883299977053,
+      "id": "b1f8fa61-749e-4dc8-9cf9-fcbb60001b85",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 65.17294095800025
+    },
+    {
+      "client": 291,
+      "name": "validation-291-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 18.658694749999995,
+        "transfer": 0.1452974580006412
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.006437582998842117,
+      "id": "853be2ed-1cef-4d8f-adf0-c37c44d53c00",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 48.92305170799955
+    },
+    {
+      "client": 292,
+      "name": "validation-292-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 14.551944917000583,
+        "transfer": 0.14086929199947917,
+        "confirmation": 29.057881415999873
+      },
+      "statusChecks": 458,
+      "startOffsetSeconds": 0.006460499998865998,
+      "id": "6d486aa9-4fa2-43cf-bbee-1ece90d95021",
+      "lastFileStatus": "done",
+      "createdAt": "2026-11-26T22:53:09.446235+00:00",
+      "uploadedAt": "2026-11-26T22:53:38.638199+00:00",
+      "queuedAt": "2026-11-26T22:53:38.638199+00:00",
+      "startedAt": "2026-11-26T23:10:44.154834+00:00",
+      "processedAt": "2026-11-26T23:10:48.174366+00:00",
+      "attempts": 1,
+      "duplicate": false,
+      "status": "done",
+      "elapsedSeconds": 1073.9544174579987
+    },
+    {
+      "client": 293,
+      "name": "validation-293-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 18.855419083000015,
+        "transfer": 0.14838454199889384
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0064792920002219034,
+      "id": "fd9caa77-92b6-4f25-8576-b0cba479061e",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 49.10028437499932
+    },
+    {
+      "client": 294,
+      "name": "validation-294-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 13.95468695800082,
+        "transfer": 0.17933116699896345
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.006501416999526555,
+      "id": "36628d2b-28c7-4c68-921d-fa137e5cec14",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 44.22959804200036
+    },
+    {
+      "client": 295,
+      "name": "validation-295-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 11.95477395799935,
+        "transfer": 0.15278324999962933,
+        "confirmation": 27.235469624998586
+      },
+      "statusChecks": 243,
+      "startOffsetSeconds": 0.00652004199946532,
+      "id": "0cfeb994-c9e7-4de7-8273-36be8b947af4",
+      "lastFileStatus": "done",
+      "createdAt": "2026-11-26T22:53:06.546488+00:00",
+      "uploadedAt": "2026-11-26T22:53:34.049905+00:00",
+      "queuedAt": "2026-11-26T22:53:34.049905+00:00",
+      "startedAt": "2026-11-26T23:02:52.218102+00:00",
+      "processedAt": "2026-11-26T23:02:56.254424+00:00",
+      "attempts": 1,
+      "duplicate": false,
+      "status": "done",
+      "elapsedSeconds": 600.8992245419995
+    },
+    {
+      "client": 296,
+      "name": "validation-296-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 16.1579649159994,
+        "transfer": 0.21504366699991806
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.006543583000166109,
+      "id": "77515145-0d7b-49df-bb70-a2c9cd9506ae",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 46.49923170799957
+    },
+    {
+      "client": 297,
+      "name": "validation-297-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 20.152885832998436,
+        "transfer": 0.1610177090005891
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0065628329994069645,
+      "id": "fd158e8e-f3e9-4ab7-9473-3b2ce18a02c1",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.40394799999922
+    },
+    {
+      "client": 298,
+      "name": "validation-298-invoice.txt",
+      "size": 87,
+      "timings": {
+        "session": 6.768271832999744,
+        "transfer": 0.1498640419995354,
+        "confirmation": 25.027583749999394
+      },
+      "statusChecks": 1,
+      "startOffsetSeconds": 0.00658429199938837,
+      "id": "207f5c64-5958-445b-a545-df85faee7df0",
+      "lastFileStatus": "queued",
+      "status": "request_failed",
+      "failureStage": "status",
+      "error": "request_rejected",
+      "elapsedSeconds": 62.07256283300012
+    },
+    {
+      "client": 299,
+      "name": "validation-299-invoice.csv",
+      "size": 43,
+      "timings": {
+        "session": 12.25311954100107,
+        "transfer": 0.13341004199901363,
+        "confirmation": 29.771134124999662
+      },
+      "statusChecks": 274,
+      "startOffsetSeconds": 0.006604666999919573,
+      "id": "e482c222-1093-4c89-a8c6-98984f29eaae",
+      "lastFileStatus": "done",
+      "createdAt": "2026-11-26T22:53:06.747589+00:00",
+      "uploadedAt": "2026-11-26T22:53:37.442696+00:00",
+      "queuedAt": "2026-11-26T22:53:37.442696+00:00",
+      "startedAt": "2026-11-26T23:03:59.798204+00:00",
+      "processedAt": "2026-11-26T23:04:04.169040+00:00",
+      "attempts": 1,
+      "duplicate": false,
+      "status": "done",
+      "elapsedSeconds": 669.6602081250003
+    },
+    {
+      "client": 300,
+      "name": "validation-300-invoice.json",
+      "size": 62,
+      "timings": {
+        "session": 20.66907583399916,
+        "transfer": 0.14868391699928907
+      },
+      "statusChecks": 0,
+      "startOffsetSeconds": 0.0007390419996227138,
+      "id": "ad3a22d7-07a4-4607-9ff2-aff44129a7de",
+      "status": "request_failed",
+      "failureStage": "confirmation",
+      "error": "request_rejected",
+      "elapsedSeconds": 50.920623082998645
+    }
+  ]
+}

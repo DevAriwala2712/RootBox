@@ -1,0 +1,210 @@
+{
+  "local": {
+    "complete": 300,
+    "requested": 300,
+    "elapsed": 105.39902149999944,
+    "span": 104.646022,
+    "wait50": 52.5473615,
+    "wait95": 95.571889,
+    "throughput": 172.00844959018127,
+    "peakWorkers": 1,
+    "peakQueue": 286
+  },
+  "comparisonComplete": false,
+  "hosted": {
+    "fixed": [],
+    "autoscale": []
+  },
+  "recovery": {
+    "region": "ap-south-1",
+    "liveServices": [
+      "S3",
+      "SQS"
+    ],
+    "runtime": "local workers and PostgreSQL",
+    "recovery": {
+      "fileId": "cfceb2ef-9a5d-4d0e-94ab-3e2af6ab49e6",
+      "killedAt": 1795732148.9412742,
+      "firstReceive": {
+        "messageId": "7afbada6-c838-41e9-ba97-0383517d3139",
+        "receiveCount": 1,
+        "observedAt": 1795732147.6816041
+      },
+      "redeliveries": [
+        {
+          "messageId": "7afbada6-c838-41e9-ba97-0383517d3139",
+          "receiveCount": 2,
+          "observedAt": 1795732327.690444
+        },
+        {
+          "messageId": "7afbada6-c838-41e9-ba97-0383517d3139",
+          "receiveCount": 3,
+          "observedAt": 1795732507.682074
+        }
+      ],
+      "attempts": 2,
+      "resultRows": 1,
+      "secondsFromStopToCompletion": 359.27
+    },
+    "deadLetter": {
+      "bodyMatched": true,
+      "receiveCountsBeforeRedrive": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "configuredMaxReceiveCount": 5,
+      "testVisibilitySeconds": 3
+    }
+  },
+  "deduplication": {
+    "region": "ap-south-1",
+    "bucketVersioning": "unversioned",
+    "fileRecords": 2,
+    "rawObjectsBefore": 2,
+    "rawObjectsAfter": 1,
+    "rawBytesBefore": 2097152,
+    "rawBytesAfter": 1048576,
+    "rawBytesReclaimed": 1048576,
+    "canonicalBytesVerified": true,
+    "documentedDelaySeconds": 360,
+    "testClock": "Verified the delay was scheduled, then advanced only the test row's eligibility timestamp."
+  },
+  "concurrent": {
+    "shared": {
+      "mode": "shared_token",
+      "subjects": 1,
+      "clients": 300,
+      "summary": {
+        "statusCounts": {
+          "done": 290,
+          "request_failed": 10
+        },
+        "failureStageCounts": {
+          "session": 10
+        },
+        "httpStatusCounts": {},
+        "transferred": 290,
+        "confirmed": 290,
+        "completed": 290,
+        "duplicates": 290,
+        "transferredBytes": 18420,
+        "processedBytes": 18420,
+        "completionThroughputFilesPerSecond": 2.3971422576034103,
+        "latencySeconds": {
+          "session": {
+            "samples": 290,
+            "p50": 0.45707116599987785,
+            "p95": 0.7492253340005846,
+            "p99": 0.7734289589989203
+          },
+          "transfer": {
+            "samples": 290,
+            "p50": 0.20270774999880814,
+            "p95": 0.2681209999991552,
+            "p99": 0.3323607920010545
+          },
+          "confirmation": {
+            "samples": 290,
+            "p50": 0.7056401249992632,
+            "p95": 0.8453150409986847,
+            "p99": 0.8717437089999294
+          },
+          "startOffset": {
+            "samples": 300,
+            "p50": 0.005300625000018044,
+            "p95": 0.010061625000162167,
+            "p99": 0.010583958001006977
+          },
+          "queueWait": {
+            "samples": 290,
+            "p50": 51.363144,
+            "p95": 106.407462,
+            "p99": 118.007988
+          },
+          "workerProcessing": {
+            "samples": 290,
+            "p50": 0.174922,
+            "p95": 0.389609,
+            "p99": 0.587886
+          },
+          "endToEnd": {
+            "samples": 290,
+            "p50": 54.11663270800091,
+            "p95": 109.00874587500039,
+            "p99": 120.96016962500107
+          }
+        }
+      }
+    },
+    "distinct": {
+      "mode": "distinct_cognito_subjects",
+      "subjects": 300,
+      "clients": 300,
+      "summary": {
+        "statusCounts": {
+          "request_failed": 287,
+          "done": 13
+        },
+        "failureStageCounts": {
+          "status": 109,
+          "confirmation": 178
+        },
+        "httpStatusCounts": {},
+        "transferred": 300,
+        "confirmed": 122,
+        "completed": 13,
+        "duplicates": 0,
+        "transferredBytes": 19020,
+        "processedBytes": 828,
+        "completionThroughputFilesPerSecond": 0.012104696518901479,
+        "latencySeconds": {
+          "session": {
+            "samples": 300,
+            "p50": 13.6534190830007,
+            "p95": 22.458659042000363,
+            "p99": 22.48238124999989
+          },
+          "transfer": {
+            "samples": 300,
+            "p50": 0.15628879200085066,
+            "p95": 0.2073673750001035,
+            "p99": 0.25461025000004156
+          },
+          "confirmation": {
+            "samples": 122,
+            "p50": 25.8596335000002,
+            "p95": 29.057881415999873,
+            "p99": 29.64476066700081
+          },
+          "startOffset": {
+            "samples": 300,
+            "p50": 0.0039019579999148846,
+            "p95": 0.006280166999204084,
+            "p99": 0.006543583000166109
+          },
+          "queueWait": {
+            "samples": 13,
+            "p50": 453.103879,
+            "p95": 1025.516635,
+            "p99": 1025.516635
+          },
+          "workerProcessing": {
+            "samples": 13,
+            "p50": 4.019532,
+            "p95": 4.370836,
+            "p99": 4.370836
+          },
+          "endToEnd": {
+            "samples": 13,
+            "p50": 496.2012650830002,
+            "p95": 1073.9544174579987,
+            "p99": 1073.9544174579987
+          }
+        }
+      }
+    }
+  }
+}

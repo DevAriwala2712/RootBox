@@ -2,11 +2,15 @@
 
 Rootbox is a queue-driven file ingestion and classification system built by Team Rootbox for UCS531 Cloud Computing at Thapar Institute. The browser uploads files directly to private S3 storage. An S3 event creates an SQS job, a Python worker extracts metadata and text, and PostgreSQL stores the result for search and reporting.
 
-## Demo deployment
+## Hosted demo
 
-The demonstrated setup uses real S3 and SQS in AWS Mumbai (`ap-south-1`). The React UI, FastAPI API, Python worker, and PostgreSQL run on the demonstration Mac. Terraform defines the AWS ingestion resources and the hosted stack. The [hosted deployment guide](docs/HOSTED_DEPLOYMENT.md) covers Amplify, HTTPS API Gateway, Fargate, RDS, Cognito, and the benchmark procedure.
+[Open Rootbox on AWS](https://main.d2itl3lzg3o04b.amplifyapp.com/). Sign in with an administrator-provisioned Cognito account. A [recorded walkthrough](docs/submission/03-Hosted-demo.mp4) is available for reviewers.
 
-The live demo showed upload completion, searchable extracted content, tags, and a reporting worker. A fixed-worker run processed all 12 synthetic TXT, JSON, and CSV files. The submission includes raw run data and the corpus used to generate it.
+AWS Amplify serves the React frontend. API Gateway, an internal ALB, ECS Fargate, private RDS PostgreSQL, S3, and SQS run in Mumbai. The [architecture guide](docs/ARCHITECTURE.md) details the request flows, data model, security boundaries, recovery, and scaling configuration.
+
+## Evaluation materials
+
+The [submission index](docs/submission/README.md) links to the proposal, architecture diagram, five-page report, presentation, screenshots, and raw test evidence. The hosted 300-user test processed all 300 files. Clients verified 13 completions during the run. The matched hosted fixed-versus-autoscaled comparison remains pending.
 
 ## Run the project
 
@@ -54,6 +58,7 @@ Read the [live setup guide](docs/LIVE_SETUP.md) for AWS permissions, Terraform, 
 | `backend/` | FastAPI, worker, parsers, database migrations, and tests |
 | `infra/` | Terraform for ingestion, Fargate services, and autoscaling |
 | `scripts/` | Live smoke test and benchmark runner |
-| `docs/` | Proposal, implementation plan, and deployment guide |
+| `docs/` | Architecture, deployment, evaluation materials, and original plan |
+| `legacy/replit/` | Earlier prototype retained with its original Git history |
 
 The database identifies same-account duplicates by SHA-256 and serves an authorized canonical download. When enabled on an unversioned bucket, the worker verifies the canonical copy and reclaims redundant objects after the upload URL expires. The audited submission excludes credentials, Terraform state, runtime data, and installed dependencies.

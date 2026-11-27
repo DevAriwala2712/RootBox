@@ -1,5 +1,7 @@
 # Connect Rootbox to AWS
 
+This guide covers the local API and worker with real AWS ingestion services. For the verified hosted topology, see [the architecture](ARCHITECTURE.md) and [the hosted deployment guide](HOSTED_DEPLOYMENT.md).
+
 ## Sign in from this Mac
 
 1. Install [AWS CLI v2 for macOS](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) and run `aws --version`.
@@ -54,11 +56,11 @@ python3 scripts/benchmark_live.py --api http://127.0.0.1:8000 \
   --corpus PATH_TO_TEST_FILES --condition fixed --clients 8 --output fixed-01.json
 ```
 
-Use `--condition autoscale` and a new output filename after enabling autoscaling. The flag labels each run and leaves AWS settings to your operator. Repeat each condition at least three times. Outputs contain per-file timings and pipeline metric observations. The runner supports up to 300 files and 16 bounded parallel transfers. The separate 300-client scenario and comparative graphs still need live runs.
+Use `--condition autoscale` and a new output filename after enabling autoscaling. The flag labels each run and leaves AWS settings to your operator. Repeat each condition at least three times. Outputs contain per-file timings and pipeline metric observations. The runner supports up to 300 files and 16 bounded parallel transfers. See the [submission evidence](submission/README.md) for the separate hosted 300-user trial and the status of the fixed-versus-autoscaled comparison.
 
 ## Current scope
 
-Results searches the entire processed collection in PostgreSQL. Identical content is grouped within one authenticated account using SHA-256. Existing records get searchable text from migration 003, and duplicate detection applies to jobs processed after that migration. Downloads use the authorized canonical object. The original S3 uploads are retained, so detection has not reduced storage usage. Retry requests are written to PostgreSQL before being sent to SQS. The dashboard shows actual database observations and reporting worker heartbeats.
+Results searches the entire processed collection in PostgreSQL. Identical content is grouped within one authenticated account using SHA-256. Existing records get searchable text from migration 003, and duplicate detection applies to jobs processed after that migration. Downloads use the authorized canonical object. When reclamation is enabled, the worker verifies the canonical copy and removes eligible redundant objects after the upload URL expires. See the hosted guide for permissions and existing-data scope. Retry requests are written to PostgreSQL before being sent to SQS. The dashboard shows actual database observations and reporting worker heartbeats.
 
 ## Configure ECS worker scaling
 

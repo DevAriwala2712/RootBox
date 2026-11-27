@@ -1,6 +1,6 @@
 # Run the Rootbox worker
 
-Set up PostgreSQL, the upload API, and the frontend using [the upload guide](README.md). Install the updated Python requirements and apply migration 002 before starting the API and worker.
+Set up PostgreSQL, the upload API, and the frontend using [the upload guide](README.md). Install the updated Python requirements and apply the database migrations before starting the API and worker.
 
 ```sh
 pip install -r backend/requirements.txt
@@ -15,6 +15,6 @@ The worker needs `sqs:ReceiveMessage` and `sqs:DeleteMessage` on the ingestion q
 
 Upload a text file containing the word “invoice”, a PNG, and a corrupt PDF. The text file should appear in Results with a finance tag, the image should show its pixel dimensions and thumbnail, and the corrupt PDF should report failure in Upload. Text-based PDFs and DOCX files produce text previews. Scanned PDFs show an OCR note. Unsupported formats and files above 25 MB remain available as metadata records. Extraction is limited to 25 seconds, 25 PDF pages, 100,000 characters, and 20 megapixels per image.
 
-PostgreSQL stores status and attempt ownership. The worker acknowledges messages after committing the result. Creating an upload session before signing its URL allows the worker to handle events before the browser confirms the transfer. Repeated deliveries of completed work leave its result unchanged. The worker leaves transient failures for redelivery. Configure a queue redrive policy for a deployment. Owner-authorized retry requests are saved in PostgreSQL before a worker sends them to SQS. The dashboard reports PostgreSQL state and worker heartbeats. AWS dead-letter redrive and worker termination still need live verification.
+PostgreSQL stores status and attempt ownership. The worker acknowledges messages after committing the result. Creating an upload session before signing its URL allows the worker to handle events before the browser confirms the transfer. Repeated deliveries of completed work leave its result unchanged. The worker leaves transient failures for redelivery. Configure a queue redrive policy for a deployment. Owner-authorized retry requests are saved in PostgreSQL before a worker sends them to SQS. The dashboard reports PostgreSQL state and worker heartbeats. The live recovery and dead-letter outcomes are recorded in the [evaluation evidence](../docs/submission/README.md).
 
 Results searches all processed records for the authenticated owner through PostgreSQL. See the live setup guide for benchmark and deployment instructions.

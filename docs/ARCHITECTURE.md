@@ -1,0 +1,121 @@
+# Rootbox system architecture
+
+Rootbox decouples upload from classification. The browser writes file bytes directly to Amazon S3. FastAPI stores upload sessions and authorizes reads, while workers process S3 notifications from Amazon SQS. The hosted deployment uses AWS Mumbai (`ap-south-1`).
+
+## Hosted topology
+
+```mermaid
+flowchart LR
+    Browser["Browser"]
+    Amplify["Amplify Hosting<br/>React and Vite"]
+    Cognito["Cognito user pool<br/>Authorization Code + PKCE"]
+    Gateway["HTTPS API Gateway"]
+    S3["Private S3 bucket<br/>raw/ and previews/"]
+    SQS["SQS standard ingest queue"]
+    DLQ["SQS dead-letter queue"]
+    ECR["Private ECR repository"]
+    Secret["Secrets Manager"]
+    Metrics["CloudWatch and Container Insights"]
+    Scaling["Application Auto Scaling"]
+    subgraph VPC["AWS VPC"]
+        Link["API Gateway VPC link"]
+        ALB["Internal Application Load Balancer"]
+        API["ECS Fargate FastAPI service"]
+        Worker["ECS Fargate worker service"]
+        PG["Private RDS PostgreSQL"]
+        Link --> ALB --> API
+        API --> PG
+        Worker --> PG
+    end
+    Browser --> Amplify
+    Browser <-->|"Sign-in and token exchange"| Cognito
+    Browser -->|"Bearer access token"| Gateway --> Link
+    Browser -->|"Presigned PUT and GET"| S3
+    API -->|"Presign and check object metadata"| S3
+    S3 -->|"ObjectCreated:Put for raw/"| SQS -->|"Long poll"| Worker
+    SQS -->|"After five receives without deletion"| DLQ
+    Worker <-->|"Read originals, write previews, reclaim duplicates"| S3
+    ECR --> API
+    ECR --> Worker
+    Secret --> API
+    Secret --> Worker
+    SQS --> Metrics
+    API --> Metrics
+    Worker --> Metrics
+    Metrics --> Scaling --> Worker
+```
+
+| Component | Responsibility and boundary |
+| --- | --- |
+| Amplify | Serves the compiled SPA over HTTPS. The Vite build receives the public API origin, Cognito domain and app client ID. |
+| Cognito | Managed login for administrator-created users. The SPA checks OAuth state and exchanges the code with its PKCE verifier. FastAPI validates the issuer, signature, expiry, client ID and access-token type. |
+| API Gateway, VPC link and ALB | The public HTTPS API forwards through a VPC link to an internal ALB. Security groups restrict the ALB to the link and the API port to the ALB. |
+| ECS and ECR | Separate Linux x86-64 API and worker services use the same versioned image. Each configured task has 256 CPU units and 1 GiB of memory. The tasks use public IPv4 for outbound HTTPS. Security groups restrict inbound traffic. |
+| RDS | Private, encrypted PostgreSQL 16. The task security group can reach port 5432. The connection string lives in Secrets Manager and requires TLS. |
+| S3 and SQS | Public S3 access is blocked. A scoped queue policy allows the bucket to send events. The raw-object prefix excludes preview uploads from ingestion. |
+| CloudWatch and Application Auto Scaling | CloudWatch collects API and worker logs and observes queue and task metrics. Scaling adjusts worker desired count between 1 and 8, targeting 20 visible messages per running task. |
+
+See [hosted deployment](HOSTED_DEPLOYMENT.md) for provisioning, image publishing, frontend build variables, and benchmark commands. See [the architecture PDF](submission/02-System-architecture.pdf) for the evaluation diagram.
+
+## Upload, processing and search
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant A as FastAPI
+    participant P as PostgreSQL
+    participant S as Private S3
+    participant Q as SQS
+    participant W as Fargate worker
+    B->>A: POST /v1/uploads
+    A->>P: Create owner-scoped batch and file rows
+    A-->>B: Presigned PUT URLs and required headers
+    B->>S: PUT original bytes
+    S-->>Q: ObjectCreated notification
+    par Browser confirms the transfer
+        B->>A: POST /v1/uploads/{id}/complete
+        A->>S: Check stored size
+        A->>P: Confirm upload idempotently
+    and Worker claims and processes the file
+        W->>Q: Receive message
+        W->>P: Claim attempt with a lease
+        W->>S: Download and hash, optionally write preview
+        W->>P: Commit tags, extracted text and status
+        W->>Q: Acknowledge committed work
+    end
+    B->>A: Poll file status or query /v1/library
+    A->>P: Search and filter results by owner
+    A-->>B: Status, metadata and authorized links
+```
+
+An upload may enter processing before the browser confirms it. The worker verifies the object and claims its existing file record, so confirmation requests can fail while the object still reaches the processing pipeline. Upload URLs expire after five minutes and bind the declared length and conditional-write header. The API accepts up to 300 files per batch and up to 100 MB per file. Extraction handles supported inputs up to 25 MB and reports larger files as metadata only.
+
+## Data and API contracts
+
+| State or table | Role |
+| --- | --- |
+| `upload_batches`, `files` | Owner-scoped batches and file records with object keys, sizes, states, attempt IDs, timestamps, tags, extracted text and metadata. |
+| `content_blobs` | Canonical object by owner and SHA-256. Distinct logical files keep separate names and records. |
+| `duplicate_cleanup` | Deferred cleanup eligibility and reclamation status. |
+| `retry_outbox`, `worker_heartbeats` | Durable manual retry publication and recent worker liveness. |
+
+| Route | Contract |
+| --- | --- |
+| `GET /healthz` | Service liveness. |
+| `POST /v1/uploads` | Creates a batch and signs accepted uploads. |
+| `POST /v1/uploads/{id}/complete` | Confirms that the expected object exists without regressing processing state. |
+| `GET /v1/files`, `GET /v1/files/{id}` | Lists uploads and displays an owner-authorized file record or preview. |
+| `GET /v1/files/{id}/download` | Signs an owner-authorized GET for a completed file’s canonical original. |
+| `POST /v1/files/{id}/retry` | Queues an eligible failed file for retry through PostgreSQL and SQS. |
+| `GET /v1/library` | Full-text search over file name, type, tags and extracted text, with filters and cursor pagination. |
+| `GET /v1/pipeline/metrics` | Owner-scoped queue and completion metrics with the recent cluster worker count. |
+
+PostgreSQL uses a GIN-backed search expression. Download and preview URLs are issued only after an owner check. Separate API, worker and execution roles restrict which components can read, write, delete, receive messages or retrieve secrets.
+
+## Recovery, reclamation and observability
+
+- The worker records an attempt ID and processing lease. Stale attempts cannot overwrite newer ones. A worker acknowledges the message only after a committed terminal result. Repeated delivery of a completed job leaves that result intact.
+- An interrupted attempt becomes eligible after its lease expires. SQS visibility and database lease clocks can differ briefly. The observed recovery needed an additional delivery before the replacement could claim the record. Persistent queue failures are subject to SQS redrive.
+- The database commits the canonical blob and cleanup entry before S3 deletion. Cleanup waits at least six minutes, checks the canonical object, then conditionally deletes only the redundant raw object using its recorded ETag. This feature uses an unversioned bucket and retains both file records. Previously processed redundant objects are outside the migration’s cleanup scope.
+- The dashboard counts queued records in PostgreSQL, completions in the last 60 seconds, wait time for attempts started in the last 10 minutes, and workers that reported in the last three minutes. These application metrics differ from the SQS backlog and ECS task counts that drive scaling.
+- The separate [evaluation evidence](submission/README.md) distinguishes the local AWS-backed baseline, hosted distinct-user load test, recovery drill, and incomplete hosted scaling comparison.

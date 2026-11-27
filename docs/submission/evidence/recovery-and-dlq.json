@@ -1,0 +1,44 @@
+{
+  "region": "ap-south-1",
+  "liveServices": [
+    "S3",
+    "SQS"
+  ],
+  "runtime": "local workers and PostgreSQL",
+  "recovery": {
+    "fileId": "cfceb2ef-9a5d-4d0e-94ab-3e2af6ab49e6",
+    "killedAt": 1795732148.9412742,
+    "firstReceive": {
+      "messageId": "7afbada6-c838-41e9-ba97-0383517d3139",
+      "receiveCount": 1,
+      "observedAt": 1795732147.6816041
+    },
+    "redeliveries": [
+      {
+        "messageId": "7afbada6-c838-41e9-ba97-0383517d3139",
+        "receiveCount": 2,
+        "observedAt": 1795732327.690444
+      },
+      {
+        "messageId": "7afbada6-c838-41e9-ba97-0383517d3139",
+        "receiveCount": 3,
+        "observedAt": 1795732507.682074
+      }
+    ],
+    "attempts": 2,
+    "resultRows": 1,
+    "secondsFromStopToCompletion": 359.27
+  },
+  "deadLetter": {
+    "bodyMatched": true,
+    "receiveCountsBeforeRedrive": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "configuredMaxReceiveCount": 5,
+    "testVisibilitySeconds": 3
+  }
+}

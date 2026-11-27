@@ -1,0 +1,13 @@
+{
+  "region": "ap-south-1",
+  "bucketVersioning": "unversioned",
+  "fileRecords": 2,
+  "rawObjectsBefore": 2,
+  "rawObjectsAfter": 1,
+  "rawBytesBefore": 2097152,
+  "rawBytesAfter": 1048576,
+  "rawBytesReclaimed": 1048576,
+  "canonicalBytesVerified": true,
+  "documentedDelaySeconds": 360,
+  "testClock": "Verified the delay was scheduled, then advanced only the test row's eligibility timestamp."
+}
