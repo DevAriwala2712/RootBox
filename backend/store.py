@@ -1,0 +1,272 @@
+from pathlib import Path
+from uuid import uuid4
+
+import psycopg
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+
+
+def migrate(dsn):
+    with psycopg.connect(dsn) as conn:
+        conn.execute("SELECT pg_advisory_xact_lock(76158021)")
+        conn.execute("CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY)")
+        for migration in sorted(Path(__file__).with_name("migrations").glob("*.sql")):
+            if conn.execute("SELECT 1 FROM schema_migrations WHERE name = %s", (migration.name,)).fetchone():
+                continue
+            conn.execute(migration.read_text())
+            conn.execute("INSERT INTO schema_migrations VALUES (%s)", (migration.name,))
+
+
+class FileStore:
+    def __init__(self, dsn):
+        self.dsn = dsn
+
+    def connect(self):
+        return psycopg.connect(self.dsn, row_factory=dict_row, connect_timeout=5, client_encoding="UTF8")
+
+    def create(self, owner, files, sign):
+        batch_id = uuid4()
+        uploads = []
+        with self.connect() as conn:
+            conn.execute("INSERT INTO upload_batches (id, owner_id) VALUES (%s, %s)", (batch_id, owner))
+            for file in files:
+                file_id = uuid4()
+                key = f"raw/{file_id}"
+                upload = sign(key, file.size)
+                row = conn.execute(
+                    """INSERT INTO files (id, batch_id, owner_id, object_key, name, size)
+                    VALUES (%s, %s, %s, %s, %s, %s) RETURNING *""",
+                    (file_id, batch_id, owner, key, file.name, file.size),
+                ).fetchone()
+                uploads.append((row, upload))
+        return batch_id, uploads
+
+    def get(self, owner, file_id):
+        with self.connect() as conn:
+            return conn.execute(
+                """SELECT f.*, f.content_sha256 IS NOT NULL AND f.object_key <> b.object_key AS duplicate,
+                          COALESCE(b.object_key, f.object_key) AS download_key
+                   FROM files f LEFT JOIN content_blobs b ON b.owner_id = f.owner_id AND b.sha256 = f.content_sha256
+                   WHERE f.owner_id = %s AND f.id = %s""", (owner, file_id),
+            ).fetchone()
+
+    def complete(self, owner, file_id):
+        with self.connect() as conn:
+            conn.execute(
+                """UPDATE files SET status = 'queued', uploaded_at = now(), queued_at = now()
+                WHERE owner_id = %s AND id = %s AND status = 'uploading'""",
+                (owner, file_id),
+            )
+            return conn.execute("SELECT * FROM files WHERE owner_id = %s AND id = %s", (owner, file_id)).fetchone()
+
+    def list(self, owner, limit, cursor):
+        with self.connect() as conn:
+            if cursor is None:
+                return conn.execute(
+                    """SELECT id, name, size, created_at, uploaded_at, status, detected_type, tags, preview_key,
+                        processing_note, processing_error, attempts, extracted_metadata, '' AS extracted_text
+                        FROM files WHERE owner_id = %s ORDER BY created_at DESC, id DESC LIMIT %s""",
+                    (owner, limit),
+                ).fetchall()
+            return conn.execute(
+                """SELECT f.id, f.name, f.size, f.created_at, f.uploaded_at, f.status, f.detected_type,
+                    f.tags, f.preview_key, f.processing_note, f.processing_error, f.attempts,
+                    f.extracted_metadata, '' AS extracted_text
+                FROM files f JOIN files c ON c.id = %s AND c.owner_id = f.owner_id
+                WHERE f.owner_id = %s AND (f.created_at, f.id) < (c.created_at, c.id)
+                ORDER BY f.created_at DESC, f.id DESC LIMIT %s""",
+                (cursor, owner, limit),
+            ).fetchall()
+
+    def claim(self, key, size):
+        attempt = uuid4()
+        with self.connect() as conn:
+            row = conn.execute(
+                """UPDATE files
+                SET status = 'processing', attempts = attempts + 1, attempt_id = %s,
+                    started_at = now(), queued_at = COALESCE(queued_at, uploaded_at, now()),
+                    lease_until = now() + interval '180 seconds',
+                    uploaded_at = CASE WHEN size = %s THEN COALESCE(uploaded_at, now()) ELSE uploaded_at END
+                WHERE object_key = %s
+                  AND (status IN ('uploading', 'queued')
+                    OR (status = 'processing' AND lease_until <= now()))
+                RETURNING *""",
+                (attempt, size, key),
+            ).fetchone()
+            if row is not None:
+                return row, False
+            existing = conn.execute("SELECT status FROM files WHERE object_key = %s", (key,)).fetchone()
+            return None, bool(existing and existing["status"] == "processing")
+
+    def finish(self, row, result, error=None):
+        with self.connect() as conn:
+            owner = conn.execute(
+                "SELECT owner_id, object_key, size FROM files WHERE id = %s AND attempt_id = %s AND status = 'processing' FOR UPDATE",
+                (row["id"], row["attempt_id"]),
+            ).fetchone()
+            if owner is None:
+                return False
+            digest = None if error else result.get("sha256")
+            if digest:
+                conn.execute(
+                    """INSERT INTO content_blobs (owner_id, sha256, object_key, size, source_etag)
+                       VALUES (%s, %s, %s, %s, %s) ON CONFLICT (owner_id, sha256) DO NOTHING""",
+                    (owner["owner_id"], digest, owner["object_key"], owner["size"], result.get("source_etag")),
+                )
+            updated = conn.execute(
+                """UPDATE files
+                SET content_sha256 = %s, status = %s, detected_type = %s, tags = %s, extracted_text = %s,
+                    preview_key = %s, extracted_metadata = %s, processing_note = %s, processing_error = %s,
+                    processed_at = now(), lease_until = NULL
+                WHERE id = %s AND attempt_id = %s AND status = 'processing'""",
+                (
+                    digest, "failed" if error else "done", result.get("type"), result.get("tags", []),
+                    result.get("text", ""), result.get("preview"), Jsonb(result.get("metadata", {})), result.get("note"),
+                    error, row["id"], row["attempt_id"],
+                ),
+            ).rowcount == 1
+            if updated and digest and result.get("source_etag"):
+                conn.execute(
+                    """INSERT INTO duplicate_cleanup (file_id, source_etag)
+                       SELECT %s, %s FROM content_blobs
+                       WHERE owner_id = %s AND sha256 = %s AND object_key <> %s
+                       ON CONFLICT (file_id) DO NOTHING""",
+                    (row["id"], result["source_etag"], owner["owner_id"], digest, owner["object_key"]),
+                )
+            return updated
+
+    def dispatch_duplicate_cleanup(self, remove_duplicate):
+        with self.connect() as conn:
+            pending = conn.execute(
+                """SELECT c.file_id, c.source_etag, f.object_key, f.size, f.content_sha256,
+                          b.object_key AS canonical_key, b.source_etag AS canonical_etag
+                   FROM duplicate_cleanup c
+                   JOIN files f ON f.id = c.file_id AND f.status = 'done'
+                   JOIN content_blobs b ON b.owner_id = f.owner_id AND b.sha256 = f.content_sha256
+                   WHERE c.reclaimed_at IS NULL AND c.eligible_at <= clock_timestamp()
+                     AND f.object_key <> b.object_key
+                   ORDER BY c.eligible_at, c.file_id LIMIT 1 FOR UPDATE OF c SKIP LOCKED"""
+            ).fetchone()
+            if pending is None:
+                return False
+            # A crash after S3 deletion leaves the row pending for an idempotent retry.
+            if remove_duplicate(pending):
+                conn.execute("UPDATE duplicate_cleanup SET reclaimed_at = now() WHERE file_id = %s", (pending["file_id"],))
+            else:
+                conn.execute(
+                    "UPDATE duplicate_cleanup SET eligible_at = now() + interval '5 minutes' WHERE file_id = %s",
+                    (pending["file_id"],),
+                )
+            return True
+
+    def release(self, row):
+        with self.connect() as conn:
+            conn.execute(
+                """UPDATE files SET status = CASE WHEN attempt_failures >= 2 THEN 'failed' ELSE 'queued' END,
+                    processing_error = CASE WHEN attempt_failures >= 2
+                      THEN 'The worker could not finish after three attempts.' ELSE NULL END,
+                    attempt_failures = attempt_failures + 1, lease_until = NULL
+                WHERE id = %s AND attempt_id = %s AND status = 'processing'""",
+                (row["id"], row["attempt_id"]),
+            )
+
+    def library(self, owner, limit, cursor, query, kind, tag, sort, direction):
+        from psycopg import sql
+
+        columns = {"name": "name", "type": "detected_type", "size": "size", "uploadedAt": "uploaded_at"}
+        order = sql.SQL("ASC" if direction == "asc" else "DESC")
+        comparison = sql.SQL(">" if direction == "asc" else "<")
+        column = sql.Identifier(columns[sort])
+        conditions = ["owner_id = %s", "status = 'done'"]
+        params = [owner]
+        for expression, value in (
+            ("rootbox_file_search(name, detected_type, tags, extracted_text) @@ websearch_to_tsquery('pg_catalog.simple', %s)", query),
+            ("detected_type = %s", kind),
+            ("tags @> ARRAY[%s]::text[]", tag),
+        ):
+            if value:
+                conditions.append(expression)
+                params.append(value)
+        with self.connect() as conn:
+            if cursor:
+                row = conn.execute(
+                    sql.SQL("SELECT {} AS sort_value FROM files WHERE owner_id = %s AND id = %s AND status = 'done'").format(column),
+                    (owner, cursor),
+                ).fetchone()
+                if row is None or row["sort_value"] is None:
+                    return []
+                conditions.append(sql.SQL("({}, id) {} (%s, %s)").format(column, comparison))
+                params.extend([row["sort_value"], cursor])
+            where = sql.SQL(" AND ").join(
+                sql.SQL(condition) if isinstance(condition, str) else condition for condition in conditions
+            )
+            return conn.execute(
+                sql.SQL("""SELECT f.id, f.name, f.size, f.created_at, f.uploaded_at, f.status,
+                    f.detected_type, f.tags, f.preview_key, f.processing_note, f.processing_error,
+                    f.attempts, f.extracted_metadata, ''::text AS extracted_text,
+                    f.content_sha256 IS NOT NULL AND f.object_key <> b.object_key AS duplicate
+                    FROM (SELECT * FROM files WHERE {} ORDER BY {} {}, id {} LIMIT %s) f
+                    LEFT JOIN content_blobs b ON b.owner_id = f.owner_id AND b.sha256 = f.content_sha256
+                    ORDER BY f.{} {}, f.id {}""").format(where, column, order, order, column, order, order),
+                [*params, limit],
+            ).fetchall()
+
+    def library_facets(self, owner):
+        with self.connect() as conn:
+            return conn.execute(
+                """SELECT count(*) AS total,
+                   array(SELECT DISTINCT detected_type FROM files
+                         WHERE owner_id = %s AND status = 'done' AND detected_type IS NOT NULL
+                         ORDER BY detected_type) AS types,
+                   array(SELECT DISTINCT unnest(tags) AS tag FROM files
+                         WHERE owner_id = %s AND status = 'done' ORDER BY tag) AS tags
+                   FROM files WHERE owner_id = %s AND status = 'done'""",
+                (owner, owner, owner),
+            ).fetchone()
+
+    def request_retry(self, owner, file_id):
+        with self.connect() as conn:
+            row = conn.execute(
+                """UPDATE files SET status = 'queued', queued_at = now(), started_at = NULL,
+                   processed_at = NULL, processing_error = NULL, attempt_failures = 0
+                   WHERE owner_id = %s AND id = %s AND status = 'failed' AND uploaded_at IS NOT NULL
+                   RETURNING *""", (owner, file_id),
+            ).fetchone()
+            if row:
+                conn.execute(
+                    "INSERT INTO retry_outbox (file_id) VALUES (%s) ON CONFLICT DO NOTHING",
+                    (file_id,),
+                )
+            return row
+
+    def dispatch_retry(self, send):
+        with self.connect() as conn:
+            row = conn.execute(
+                """SELECT r.file_id, f.object_key FROM retry_outbox r JOIN files f ON f.id = r.file_id
+                   ORDER BY r.created_at LIMIT 1 FOR UPDATE OF r SKIP LOCKED"""
+            ).fetchone()
+            if row:
+                send(row["object_key"])
+                conn.execute("DELETE FROM retry_outbox WHERE file_id = %s", (row["file_id"],))
+
+    def heartbeat(self, worker_id):
+        with self.connect() as conn:
+            conn.execute(
+                """INSERT INTO worker_heartbeats VALUES (%s, now())
+                   ON CONFLICT (id) DO UPDATE SET observed_at = EXCLUDED.observed_at""", (worker_id,),
+            )
+            conn.execute("DELETE FROM worker_heartbeats WHERE observed_at < now() - interval '1 day'")
+
+    def metrics(self, owner):
+        with self.connect() as conn:
+            return conn.execute(
+                """SELECT now() AS observed_at,
+                   count(*) FILTER (WHERE status = 'queued') AS queued,
+                   count(*) FILTER (WHERE status = 'processing' AND lease_until > now()) AS busy,
+                   count(*) FILTER (WHERE status = 'done' AND processed_at > now() - interval '60 seconds') AS throughput,
+                   avg(EXTRACT(epoch FROM started_at - COALESCE(queued_at, uploaded_at)))
+                       FILTER (WHERE started_at > now() - interval '10 minutes') AS wait,
+                   (SELECT count(*) FROM worker_heartbeats
+                       WHERE observed_at > now() - interval '3 minutes') AS reporting_workers
+                   FROM files WHERE owner_id = %s""", (owner,),
+            ).fetchone()

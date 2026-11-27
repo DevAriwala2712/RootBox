@@ -1,0 +1,187 @@
+import logging
+import os
+from uuid import UUID
+from typing import Literal
+
+import boto3
+import psycopg
+from botocore.config import Config
+from botocore.exceptions import BotoCoreError, ClientError
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel, Field
+
+from .auth import CognitoToken, StaticToken, unauthorized
+from .storage import ObjectStore
+from .store import FileStore
+
+MAX_FILE_SIZE = 100_000_000
+logger = logging.getLogger(__name__)
+
+
+class UploadFileSpec(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    size: int = Field(strict=True)
+
+
+class UploadBatch(BaseModel):
+    files: list[UploadFileSpec] = Field(min_length=1, max_length=300)
+
+
+def present(row):
+    return {
+        "id": str(row["id"]), "name": row["name"], "size": row["size"],
+        "status": row["status"], "type": row["detected_type"],
+        "tags": row["tags"], "text": row["extracted_text"],
+        "note": row["processing_note"], "error": row["processing_error"],
+        "attempts": row["attempts"], "metadata": row["extracted_metadata"],
+        "hasPreview": bool(row["preview_key"]), "duplicate": bool(row.get("duplicate")),
+        "createdAt": row["created_at"].isoformat(),
+        "uploadedAt": row["uploaded_at"].isoformat() if row["uploaded_at"] else None,
+    }
+
+
+def create_app(store, objects, verify_token, origins=()):
+    app = FastAPI(title="Rootbox API")
+    app.add_middleware(
+        CORSMiddleware, allow_origins=list(origins),
+        allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"],
+    )
+    bearer = HTTPBearer(auto_error=False)
+
+    def owner(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+        if credentials is None:
+            raise unauthorized()
+        return verify_token(credentials.credentials)
+
+    async def unavailable(_request: Request, exc: Exception):
+        logger.warning("Rootbox dependency failed: %s", type(exc).__name__)
+        return JSONResponse({"detail": "Storage or database unavailable. Try again."}, status_code=503)
+
+    for error in (psycopg.OperationalError, BotoCoreError, ClientError):
+        app.add_exception_handler(error, unavailable)
+
+    @app.get("/healthz", include_in_schema=False)
+    def healthy():
+        return {"status": "ok"}
+
+    @app.post("/v1/uploads", status_code=201)
+    def create_upload(body: UploadBatch, user: str = Depends(owner)):
+        accepted, rejected = [], []
+        for index, file in enumerate(body.files):
+            if not file.name.strip() or any(ord(char) < 32 for char in file.name):
+                rejected.append({"index": index, "reason": "Invalid file name."})
+            elif not 0 < file.size <= MAX_FILE_SIZE:
+                rejected.append({"index": index, "reason": "File must be between 1 byte and 100 MB."})
+            else:
+                accepted.append((index, file))
+        if not accepted:
+            return {"batchId": None, "uploads": [], "rejected": rejected}
+        batch, uploads = store.create(user, [file for _, file in accepted], objects.sign)
+        return {
+            "batchId": str(batch),
+            "uploads": [
+                {"index": index, "file": present(row), **upload}
+                for (index, _), (row, upload) in zip(accepted, uploads, strict=True)
+            ],
+            "rejected": rejected,
+        }
+
+    @app.post("/v1/uploads/{file_id}/complete")
+    def complete(file_id: UUID, user: str = Depends(owner)):
+        row = store.get(user, file_id)
+        if row is None:
+            raise HTTPException(404, "File not found.")
+        if row["status"] == "uploading":
+            if not objects.matches(row["object_key"], row["size"]):
+                raise HTTPException(409, "The stored upload is missing or has the wrong size.")
+            row = store.complete(user, file_id)
+        if row["uploaded_at"] is None:
+            raise HTTPException(409, "The stored upload is missing or has the wrong size.")
+        return present(row)
+
+    @app.post("/v1/files/{file_id}/retry", status_code=202)
+    def retry(file_id: UUID, user: str = Depends(owner)):
+        row = store.request_retry(user, file_id)
+        if row is None:
+            existing = store.get(user, file_id)
+            if existing is None:
+                raise HTTPException(404, "File not found.")
+            raise HTTPException(409, "This file is not eligible for retry.")
+        return present(row)
+
+    @app.get("/v1/pipeline/metrics")
+    def metrics(user: str = Depends(owner)):
+        row = store.metrics(user)
+        return {
+            "observedAt": row["observed_at"].isoformat(),
+            "queueDepth": row["queued"], "processing": row["busy"],
+            "throughput": row["throughput"], "averageWait": row["wait"],
+            "reportingWorkers": row["reporting_workers"],
+        }
+
+    @app.get("/v1/library")
+    def library(
+        q: str = Query("", max_length=200), kind: str = Query("", max_length=50),
+        tag: str = Query("", max_length=50), cursor: UUID | None = None,
+        limit: int = Query(12, ge=1, le=100),
+        sort: Literal["name", "type", "size", "uploadedAt"] = "uploadedAt",
+        direction: Literal["asc", "desc"] = "desc",
+        user: str = Depends(owner),
+    ):
+        rows = store.library(user, limit + 1, cursor, q.strip(), kind, tag, sort, direction)
+        return {
+            "files": [present(row) for row in rows[:limit]],
+            "nextCursor": str(rows[limit - 1]["id"]) if len(rows) > limit else None,
+            **store.library_facets(user),
+        }
+
+    @app.get("/v1/files/{file_id}/download")
+    def original(file_id: UUID, user: str = Depends(owner)):
+        row = store.get(user, file_id)
+        if row is None:
+            raise HTTPException(404, "File not found.")
+        if row["status"] != "done":
+            raise HTTPException(409, "The original is available once processing completes.")
+        return {"url": objects.download_url(row["download_key"], row["name"])}
+
+    @app.get("/v1/files/{file_id}")
+    def get_file(file_id: UUID, user: str = Depends(owner)):
+        row = store.get(user, file_id)
+        if row is None:
+            raise HTTPException(404, "File not found.")
+        file = present(row)
+        if row["preview_key"]:
+            file["previewUrl"] = objects.preview_url(row["preview_key"])
+        for field, key in (("queuedAt", "queued_at"), ("startedAt", "started_at"), ("processedAt", "processed_at")):
+            file[field] = row[key].isoformat() if row[key] else None
+        return file
+
+    @app.get("/v1/files")
+    def list_files(cursor: UUID | None = None, limit: int = Query(50, ge=1, le=100), user: str = Depends(owner)):
+        rows = store.list(user, limit + 1, cursor)
+        next_cursor = str(rows[limit - 1]["id"]) if len(rows) > limit else None
+        return {"files": [present(row) for row in rows[:limit]], "nextCursor": next_cursor}
+
+    return app
+
+
+def app_from_env():
+    issuer = os.getenv("ROOTBOX_COGNITO_ISSUER")
+    if issuer:
+        verify = CognitoToken(issuer, os.environ["ROOTBOX_COGNITO_CLIENT_ID"])
+    else:
+        verify = StaticToken(os.environ["ROOTBOX_DEV_TOKEN"])
+    endpoint = os.getenv("ROOTBOX_S3_ENDPOINT_URL")
+    client = boto3.client(
+        "s3", endpoint_url=endpoint,
+        config=Config(signature_version="s3v4", s3={"addressing_style": "path" if endpoint else "virtual"}),
+    )
+    origins = os.getenv("ROOTBOX_CORS_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173")
+    return create_app(
+        FileStore(os.environ["ROOTBOX_DATABASE_URL"]),
+        ObjectStore(client, os.environ["ROOTBOX_BUCKET"]), verify,
+        [origin.strip() for origin in origins.split(",") if origin.strip()],
+    )
