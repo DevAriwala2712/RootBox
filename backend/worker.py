@@ -12,6 +12,7 @@ from uuid import UUID, uuid4
 
 import boto3
 from botocore.config import Config
+from botocore.exceptions import BotoCoreError, ClientError
 
 from .storage import ObjectStore
 from .store import FileStore
@@ -100,6 +101,13 @@ class Worker:
             self.store.release(row)
             raise
 
+    def reclaim_duplicate(self, pending):
+        try:
+            return self.objects.remove_duplicate(pending)
+        except (BotoCoreError, ClientError, OSError):
+            logger.warning("Could not reclaim redundant storage for file %s", pending["file_id"], exc_info=True)
+            return False
+
     def run_once(self, wait=20):
         self.store.heartbeat(self.id)
         self.store.dispatch_retry(lambda key: self.sqs.send_message(
@@ -121,7 +129,7 @@ class Worker:
                 logger.exception("Worker attempt failed. Leaving it for redelivery.")
         if self.reclaim_duplicates:
             try:
-                self.store.dispatch_duplicate_cleanup(self.objects.remove_duplicate)
+                self.store.dispatch_duplicate_cleanup(self.reclaim_duplicate)
             except Exception:
                 logger.exception("Duplicate cleanup could not finish and will retry.")
         return len(messages)

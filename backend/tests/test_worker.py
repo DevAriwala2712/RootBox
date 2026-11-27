@@ -169,3 +169,36 @@ def test_cleanup_defers_when_canonical_object_is_missing(service):
     assert store.dispatch_duplicate_cleanup(worker.objects.remove_duplicate)
     assert worker.objects.head(duplicate["object_key"]) is not None
     assert not store.dispatch_duplicate_cleanup(worker.objects.remove_duplicate)
+
+
+def test_cleanup_storage_errors_do_not_block_later_duplicates(service, monkeypatch):
+    client, headers, s3, store, owner = service
+    worker = create_worker(s3, store)
+    payload = b"Rootbox shared invoice for retry scheduling"
+    batch = client.post("/v1/uploads", headers=headers, json={"files": [
+        {"name": f"invoice-{index}.txt", "size": len(payload)} for index in range(3)
+    ]}).json()
+    rows = [store.get(owner, item["file"]["id"]) for item in batch["uploads"]]
+    for row in rows:
+        s3.put_object(Bucket=worker.objects.bucket, Key=row["object_key"], Body=payload)
+    for _ in range(6):
+        if not worker.run_once(wait=0):
+            break
+    first, second = (row for row in (store.get(owner, item["id"]) for item in rows) if row["duplicate"])
+    with store.connect() as conn:
+        conn.execute("UPDATE duplicate_cleanup SET eligible_at = now() - interval '2 seconds' WHERE file_id = %s", (first["id"],))
+        conn.execute("UPDATE duplicate_cleanup SET eligible_at = now() - interval '1 second' WHERE file_id = %s", (second["id"],))
+
+    remove = worker.objects.remove_duplicate
+
+    def remove_with_failure(pending):
+        if pending["file_id"] == first["id"]:
+            raise OSError("Storage temporarily unavailable")
+        return remove(pending)
+
+    monkeypatch.setattr(worker.objects, "remove_duplicate", remove_with_failure)
+    worker.reclaim_duplicates = True
+    worker.run_once(wait=0)
+    worker.run_once(wait=0)
+    assert worker.objects.head(first["object_key"]) is not None
+    assert worker.objects.head(second["object_key"]) is None

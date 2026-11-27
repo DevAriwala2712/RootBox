@@ -50,9 +50,9 @@ locals {
       role_arn        = var.api_task_role_arn
       security_groups = var.api_security_group_ids
       command = var.run_migrations_on_start ? [
-        "sh", "-c", "python -m backend.migrate && exec python -m uvicorn backend.app:app_from_env --factory --host 0.0.0.0 --port 8000"
+        "sh", "-c", "python -m backend.migrate && exec python -m uvicorn backend.app:app_from_env --factory --host 0.0.0.0 --port 8000 --timeout-keep-alive 65"
         ] : [
-        "python", "-m", "uvicorn", "backend.app:app_from_env", "--factory", "--host", "0.0.0.0", "--port", "8000"
+        "python", "-m", "uvicorn", "backend.app:app_from_env", "--factory", "--host", "0.0.0.0", "--port", "8000", "--timeout-keep-alive", "65"
       ]
       ports = [{ containerPort = 8000 }]
       environment = merge(local.common_environment, {
