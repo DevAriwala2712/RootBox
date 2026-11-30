@@ -22,7 +22,7 @@ export function createCloudApi(baseUrl, { cognito, browser = window } = {}) {
   const errors = new Map();
   let snapshot = {
     files: [], nextCursor: null, authRequired: !token, authError: null, connectionError: null,
-    metrics: { queueDepth: 0 }, history: [], events: [],
+    organizerEnabled: false, metrics: { queueDepth: 0 }, history: [], events: [],
   };
 
   function publish(update) {
@@ -41,7 +41,8 @@ export function createCloudApi(baseUrl, { cognito, browser = window } = {}) {
     loadingOlder = false;
     errors.clear();
     transferring.clear();
-    publish({ files: [], nextCursor: null, authRequired: !token, authError: null, connectionError: null });
+    publish({ files: [], nextCursor: null, authRequired: !token, authError: null, connectionError: null,
+      organizerEnabled: false });
   }
 
   function clearSession() {
@@ -86,14 +87,16 @@ export function createCloudApi(baseUrl, { cognito, browser = window } = {}) {
     const id = ++requestId;
     const files = [];
     let nextCursor = null;
+    let organizerEnabled = false;
     for (let page = 0; page < pages; page += 1) {
       const result = await request('/v1/files?limit=' + PAGE_SIZE + (nextCursor ? '&cursor=' + nextCursor : ''));
       if (scope !== generation || id !== requestId) return;
       files.push(...result.files.map(showFile));
       nextCursor = result.nextCursor;
+      if (page === 0) organizerEnabled = result.features?.organizer === true;
       if (!nextCursor) break;
     }
-    if (scope === generation && id === requestId) publish({ files, nextCursor, connectionError: null });
+    if (scope === generation && id === requestId) publish({ files, nextCursor, organizerEnabled, connectionError: null });
   }
 
   async function load() {
@@ -203,6 +206,7 @@ export function createCloudApi(baseUrl, { cognito, browser = window } = {}) {
     },
     async downloadFile(id) { return (await request('/v1/files/' + id + '/download')).url; },
     getMetrics() { return request('/v1/pipeline/metrics'); },
+    getBatchOrganizer(batchId) { return request('/v1/batches/' + encodeURIComponent(batchId) + '/organizer'); },
     async retry(id) {
       const scope = generation;
       const file = await request('/v1/files/' + id + '/retry', { method: 'POST' });
