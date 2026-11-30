@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { api } from '../api/index.js';
 import { formatSize } from '../api/model.js';
 import { EmptyState, Icon, Skeleton, Status } from '../components/ui.jsx';
+import ConfirmAction from '../components/ConfirmAction.jsx';
 import OrganizerChecklist, { checklistStatus } from './OrganizerChecklist.jsx';
+import OrganizerExports from './OrganizerExports.jsx';
 import OrganizerPreview from './OrganizerPreview.jsx';
 
 const temporaryFile = name => /^(?:~\$|\.DS_Store$|Thumbs\.db$)|\.(?:tmp|temp|part|swp)$/i.test(name);
@@ -104,9 +106,11 @@ function FileReview({ files, review, setReview, selected, onPreview }) {
 }
 
 export default function Organizer({ batchId }) {
+  const workspace = useSyncExternalStore(api.subscribe, api.getSnapshot);
   const [batch, setBatch] = useState(null);
   const [draft, setDraft] = useState(null);
   const [selected, setSelected] = useState(null);
+  const [restore, setRestore] = useState(null);
   const [working, setWorking] = useState(true);
   const [message, setMessage] = useState('');
   const [refresh, setRefresh] = useState(0);
@@ -139,6 +143,20 @@ export default function Organizer({ batchId }) {
     }
   }
 
+  async function recover() {
+    const id = restore.id;
+    setRestore(null);
+    setWorking(true);
+    setMessage('');
+    try {
+      await api.updateOrganizerFile(batchId, id, 'restore');
+      reload();
+    } catch (error) {
+      setMessage(error.message);
+      setWorking(false);
+    }
+  }
+
   async function save() {
     setWorking(true);
     setMessage('');
@@ -156,10 +174,21 @@ export default function Organizer({ batchId }) {
   const files = batch?.files ?? [];
   const file = files.find(row => row.id === selected);
   const dirty = Boolean(draft && draft !== batch?.review);
-  const included = files.filter(row => row.status === 'done' && draft?.files[row.id]?.included).length;
-  const complete = draft?.checklist.filter(item => checklistStatus(
-    item, files.find(row => row.id === item.fileId), draft.files[item.fileId]
-  ) === 'Complete').length ?? 0;
+  useEffect(() => {
+    if (dirty || working || !batch) return;
+    const settled = new Set(workspace.files.filter(row =>
+      row.batchId === batchId && ['done', 'failed'].includes(row.status)
+    ).map(row => row.id));
+    if (batch.files.some(row => !['done', 'failed'].includes(row.status) && settled.has(row.id))) {
+      setWorking(true);
+      setDraft(null);
+      setRefresh(count => count + 1);
+    }
+  }, [batch, batchId, dirty, working, workspace.files]);
+  const included = files.filter(row => row.status === 'done' && draft?.files[row.id]?.included);
+  const statusFor = item => checklistStatus(item, files.find(row => row.id === item.fileId), draft.files[item.fileId]);
+  const complete = draft?.checklist.filter(item => statusFor(item) === 'Complete').length ?? 0;
+  const missing = draft?.checklist.filter(item => item.required && statusFor(item) !== 'Complete').map(item => item.label) ?? [];
 
   return <>
     <div className="page-heading organizer-title">
@@ -176,7 +205,7 @@ export default function Organizer({ batchId }) {
     {batch && draft && <>
       <div className="organizer-summary" aria-label="Batch review summary">
         <span><strong className="mono">{files.length}</strong> files</span>
-        <span><strong className="mono">{included}</strong> included in ZIP</span>
+        <span><strong className="mono">{included.length}</strong> included in ZIP</span>
         <span><strong className="mono">{complete}/{draft.checklist.length}</strong> checklist complete</span>
         <span className="muted" role="status">{working ? 'Saving…' : dirty ? 'Unsaved changes' : 'Review saved'}</span>
       </div>
@@ -185,9 +214,20 @@ export default function Organizer({ batchId }) {
           <FileReview files={files} review={draft} setReview={setDraft} selected={selected} onPreview={preview} />
           <OrganizerChecklist review={draft} files={files} suggestions={batch.checklist}
             update={transform => setDraft(current => ({ ...current, checklist: transform(current.checklist) }))} />
+          <OrganizerExports batchId={batchId} revision={batch.review.revision} included={included.length}
+            bytes={included.reduce((total, row) => total + row.size, 0)} missing={missing} dirty={dirty} />
+          {batch.removed?.length > 0 && <details className="organizer-section organizer-removed">
+            <summary>Removed files ({batch.removed.length})</summary>
+            <ul>{batch.removed.map(row => <li key={row.id}>{row.name}
+              <button className="button button-small" disabled={dirty} onClick={() => setRestore(row)}>Restore</button>
+            </li>)}</ul>
+          </details>}
         </fieldset>
-        <OrganizerPreview key={selected ?? 'empty'} file={file} onClose={() => setSelected(null)} />
+        <OrganizerPreview key={selected ?? 'empty'} batchId={batchId} file={file} disabled={dirty || working}
+          onClose={() => setSelected(null)} onChange={id => { setSelected(id); reload(); }} />
       </div>
     </>}
+    {restore && <ConfirmAction title="Restore file?" detail={`${restore.name} will return to the batch.`}
+      label="Restore file" onCancel={() => setRestore(null)} onConfirm={recover} />}
   </>;
 }

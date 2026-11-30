@@ -320,6 +320,7 @@ resource "aws_iam_role_policy" "api" {
     Statement = [
       { Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject"], Resource = "arn:aws:s3:::${module.ingestion.bucket_name}/raw/*" },
       { Effect = "Allow", Action = "s3:GetObject", Resource = "arn:aws:s3:::${module.ingestion.bucket_name}/previews/*" },
+      { Effect = "Allow", Action = "s3:GetObject", Resource = "arn:aws:s3:::${module.ingestion.bucket_name}/exports/*" },
       { Effect = "Allow", Action = "s3:ListBucket", Resource = "arn:aws:s3:::${module.ingestion.bucket_name}" },
     ]
   })
@@ -339,6 +340,7 @@ resource "aws_iam_role_policy" "worker" {
         Condition = { Null = { "s3:if-match" = "false" } }
       },
       { Effect = "Allow", Action = "s3:PutObject", Resource = "arn:aws:s3:::${module.ingestion.bucket_name}/previews/*" },
+      { Effect = "Allow", Action = "s3:PutObject", Resource = "arn:aws:s3:::${module.ingestion.bucket_name}/exports/*" },
       {
         Effect   = "Allow"
         Action   = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:ChangeMessageVisibility", "sqs:SendMessage"]

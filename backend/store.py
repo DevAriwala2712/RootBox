@@ -31,16 +31,71 @@ class FileStore:
         with self.connect() as conn:
             conn.execute("INSERT INTO upload_batches (id, owner_id) VALUES (%s, %s)", (batch_id, owner))
             for file in files:
-                file_id = uuid4()
-                key = f"raw/{file_id}"
-                upload = sign(key, file.size)
-                row = conn.execute(
-                    """INSERT INTO files (id, batch_id, owner_id, object_key, name, size)
-                    VALUES (%s, %s, %s, %s, %s, %s) RETURNING *""",
-                    (file_id, batch_id, owner, key, file.name, file.size),
-                ).fetchone()
-                uploads.append((row, upload))
+                uploads.append(self.add_file(conn, owner, batch_id, file.name, file.size, sign))
         return batch_id, uploads
+
+    def add_file(self, conn, owner, batch_id, name, size, sign, *, revision_of=None):
+        file_id = uuid4()
+        key = f"raw/{file_id}"
+        upload = sign(key, size)
+        row = conn.execute(
+            """INSERT INTO files (id, batch_id, owner_id, object_key, name, size, revision_of)
+            VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING *""",
+            (file_id, batch_id, owner, key, name, size, revision_of),
+        ).fetchone()
+        return row, upload
+
+    def prepare_revision(self, owner, batch_id, file_id, size, sign):
+        with self.connect() as conn:
+            if not conn.execute(
+                "SELECT 1 FROM upload_batches WHERE owner_id = %s AND id = %s FOR UPDATE", (owner, batch_id),
+            ).fetchone():
+                return None
+            source = conn.execute(
+                """SELECT name FROM files WHERE id = %s AND batch_id = %s AND owner_id = %s
+                   AND removed_at IS NULL AND status = 'done'""",
+                (file_id, batch_id, owner),
+            ).fetchone()
+            if source is None:
+                return None
+            count = conn.execute("SELECT count(*) AS total FROM files WHERE batch_id = %s", (batch_id,)).fetchone()
+            if count["total"] >= 300:
+                raise ValueError("This batch has reached its 300-file limit.")
+            return self.add_file(conn, owner, batch_id, source["name"], size, sign, revision_of=file_id)
+
+    def change_batch_file(self, owner, batch_id, file_id, action, name=None):
+        with self.connect() as conn:
+            batch = conn.execute(
+                "SELECT organizer_review FROM upload_batches WHERE id = %s AND owner_id = %s FOR UPDATE",
+                (batch_id, owner),
+            ).fetchone()
+            if batch is None:
+                return False
+            mutations = {
+                "rename": ("name = %s", "removed_at IS NULL", (name,)),
+                "delete": ("removed_at = now()", "removed_at IS NULL", ()),
+                "restore": ("removed_at = NULL", "removed_at IS NOT NULL", ()),
+            }
+            clause, condition, values = mutations[action]
+            updated = conn.execute(
+                f"""UPDATE files SET {clause} WHERE owner_id = %s AND batch_id = %s AND id = %s
+                    AND status IN ('done', 'failed') AND {condition} RETURNING id""",
+                (*values, owner, batch_id, file_id),
+            ).fetchone()
+            if updated is None:
+                return False
+            review = batch["organizer_review"]
+            if action == "delete":
+                review.get("files", {}).pop(str(file_id), None)
+                for item in review.get("checklist", []):
+                    if item.get("fileId") == str(file_id):
+                        item["fileId"] = None
+            conn.execute(
+                """UPDATE upload_batches SET organizer_review = %s, organizer_revision = organizer_revision + 1
+                   WHERE id = %s AND owner_id = %s""",
+                (Jsonb(review), batch_id, owner),
+            )
+            return True
 
     def get(self, owner, file_id):
         with self.connect() as conn:
@@ -48,7 +103,7 @@ class FileStore:
                 """SELECT f.*, f.content_sha256 IS NOT NULL AND f.object_key <> b.object_key AS duplicate,
                           COALESCE(b.object_key, f.object_key) AS download_key
                    FROM files f LEFT JOIN content_blobs b ON b.owner_id = f.owner_id AND b.sha256 = f.content_sha256
-                   WHERE f.owner_id = %s AND f.id = %s""", (owner, file_id),
+                   WHERE f.owner_id = %s AND f.id = %s AND f.removed_at IS NULL""", (owner, file_id),
             ).fetchone()
 
     def complete(self, owner, file_id):
@@ -66,7 +121,7 @@ class FileStore:
                 return conn.execute(
                     """SELECT id, batch_id, name, size, created_at, uploaded_at, status, detected_type, tags, preview_key,
                         processing_note, processing_error, attempts, extracted_metadata, '' AS extracted_text
-                        FROM files WHERE owner_id = %s ORDER BY created_at DESC, id DESC LIMIT %s""",
+                        FROM files WHERE owner_id = %s AND removed_at IS NULL ORDER BY created_at DESC, id DESC LIMIT %s""",
                     (owner, limit),
                 ).fetchall()
             return conn.execute(
@@ -74,7 +129,7 @@ class FileStore:
                     f.tags, f.preview_key, f.processing_note, f.processing_error, f.attempts,
                     f.extracted_metadata, '' AS extracted_text
                 FROM files f JOIN files c ON c.id = %s AND c.owner_id = f.owner_id
-                WHERE f.owner_id = %s AND (f.created_at, f.id) < (c.created_at, c.id)
+                WHERE f.owner_id = %s AND f.removed_at IS NULL AND (f.created_at, f.id) < (c.created_at, c.id)
                 ORDER BY f.created_at DESC, f.id DESC LIMIT %s""",
                 (cursor, owner, limit),
             ).fetchall()
@@ -92,7 +147,8 @@ class FileStore:
         if batch is None:
             return None
         files = conn.execute(
-            """SELECT f.id, f.name, f.status, f.size, f.extracted_text, f.content_sha256,
+            """SELECT f.id, f.name, f.status, f.size, f.removed_at, f.revision_of, f.detected_type,
+                      f.extracted_text, f.content_sha256,
                       COALESCE(b.object_key, f.object_key) AS download_key
                FROM files f LEFT JOIN content_blobs b ON b.owner_id = f.owner_id AND b.sha256 = f.content_sha256
                WHERE f.batch_id = %s AND f.owner_id = %s ORDER BY f.created_at, f.id""",
@@ -108,7 +164,7 @@ class FileStore:
             batch, rows = current
             if batch["organizer_revision"] != review["revision"]:
                 return "conflict", None
-            known = {str(row["id"]) for row in rows}
+            known = {str(row["id"]) for row in rows if row["removed_at"] is None}
             assignments = {item["fileId"] for item in review["checklist"] if item["fileId"]}
             if not (set(review["files"]) | assignments) <= known:
                 return "invalid", None
@@ -127,10 +183,47 @@ class FileStore:
                           (array_agg(f.name ORDER BY f.created_at, f.id))[1] AS first_file
                 FROM (SELECT id, created_at FROM upload_batches WHERE owner_id = %s
                       ORDER BY created_at DESC, id DESC LIMIT 100) b
-                LEFT JOIN files f ON f.batch_id = b.id AND f.owner_id = %s
+                LEFT JOIN files f ON f.batch_id = b.id AND f.owner_id = %s AND f.removed_at IS NULL
                 GROUP BY b.id, b.created_at ORDER BY b.created_at DESC, b.id DESC""",
                 (owner, owner),
             ).fetchall()
+
+    def queue_export(self, conn, owner, batch_id, entries):
+        return conn.execute(
+            """INSERT INTO batch_exports (id, batch_id, owner_id, snapshot)
+            VALUES (%s, %s, %s, %s) RETURNING *""",
+            (uuid4(), batch_id, owner, Jsonb(entries)),
+        ).fetchone()
+
+    def exports(self, owner, batch_id, export_id=None):
+        with self.connect() as conn:
+            return conn.execute(
+                """SELECT id, status, error, object_key, created_at, expires_at FROM batch_exports
+                WHERE owner_id = %s AND batch_id = %s AND expires_at > now()
+                  AND (%s::uuid IS NULL OR id = %s)
+                ORDER BY created_at DESC, id DESC LIMIT 10""",
+                (owner, batch_id, export_id, export_id),
+            ).fetchall()
+
+    def claim_export(self):
+        with self.connect() as conn:
+            return conn.execute(
+                """UPDATE batch_exports SET status = 'building', attempt_id = %s,
+                       lease_until = now() + interval '10 minutes'
+                WHERE id = (SELECT id FROM batch_exports WHERE expires_at > now()
+                    AND (status = 'queued' OR (status = 'building' AND lease_until <= now()))
+                    ORDER BY created_at, id LIMIT 1 FOR UPDATE SKIP LOCKED)
+                RETURNING id, attempt_id, snapshot""",
+                (uuid4(),),
+            ).fetchone()
+
+    def finish_export(self, export_id, attempt, key, error):
+        with self.connect() as conn:
+            conn.execute(
+                """UPDATE batch_exports SET status = %s, object_key = %s, error = %s, lease_until = NULL
+                WHERE id = %s AND attempt_id = %s AND status = 'building'""",
+                ("failed" if error else "ready", None if error else key, error, export_id, attempt),
+            )
 
     def claim(self, key, size):
         attempt = uuid4()
@@ -231,7 +324,7 @@ class FileStore:
         order = sql.SQL("ASC" if direction == "asc" else "DESC")
         comparison = sql.SQL(">" if direction == "asc" else "<")
         column = sql.Identifier(columns[sort])
-        conditions = ["owner_id = %s", "status = 'done'"]
+        conditions = ["owner_id = %s", "status = 'done'", "removed_at IS NULL"]
         params = [owner]
         excerpt_terms = []
         if query:
@@ -298,11 +391,11 @@ class FileStore:
             return conn.execute(
                 """SELECT count(*) AS total,
                    array(SELECT DISTINCT detected_type FROM files
-                         WHERE owner_id = %s AND status = 'done' AND detected_type IS NOT NULL
+                         WHERE owner_id = %s AND status = 'done' AND removed_at IS NULL AND detected_type IS NOT NULL
                          ORDER BY detected_type) AS types,
                    array(SELECT DISTINCT unnest(tags) AS tag FROM files
-                         WHERE owner_id = %s AND status = 'done' ORDER BY tag) AS tags
-                   FROM files WHERE owner_id = %s AND status = 'done'""",
+                         WHERE owner_id = %s AND status = 'done' AND removed_at IS NULL ORDER BY tag) AS tags
+                   FROM files WHERE owner_id = %s AND status = 'done' AND removed_at IS NULL""",
                 (owner, owner, owner),
             ).fetchone()
 
@@ -311,7 +404,7 @@ class FileStore:
             row = conn.execute(
                 """UPDATE files SET status = 'queued', queued_at = now(), started_at = NULL,
                    processed_at = NULL, processing_error = NULL, attempt_failures = 0
-                   WHERE owner_id = %s AND id = %s AND status = 'failed' AND uploaded_at IS NOT NULL
+                   WHERE owner_id = %s AND id = %s AND status = 'failed' AND removed_at IS NULL AND uploaded_at IS NOT NULL
                    RETURNING *""", (owner, file_id),
             ).fetchone()
             if row:
@@ -350,5 +443,5 @@ class FileStore:
                        FILTER (WHERE started_at > now() - interval '10 minutes') AS wait,
                    (SELECT count(*) FROM worker_heartbeats
                        WHERE observed_at > now() - interval '3 minutes') AS reporting_workers
-                   FROM files WHERE owner_id = %s""", (owner,),
+                   FROM files WHERE owner_id = %s AND removed_at IS NULL""", (owner,),
             ).fetchone()

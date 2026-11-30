@@ -3,7 +3,9 @@ import { api } from '../api/index.js';
 import { formatSize } from '../api/model.js';
 import { Icon, SearchHighlight, Skeleton, Status, Tag } from '../components/ui.jsx';
 
-export default function OrganizerPreview({ file, onClose }) {
+import OrganizerFileActions from './OrganizerFileActions.jsx';
+
+export default function OrganizerPreview({ batchId, file, disabled, onClose, onChange }) {
   const [details, setDetails] = useState(null);
   const [error, setError] = useState('');
   const [imageError, setImageError] = useState(false);
@@ -25,6 +27,7 @@ export default function OrganizerPreview({ file, onClose }) {
     </div>
     {!file ? <p className="muted">Select a file to inspect its contents.</p> : <>
       <h3>{file.name}</h3>
+      <OrganizerFileActions batchId={batchId} file={file} disabled={disabled} onChange={onChange} />
       <div className="organizer-preview-meta"><Status status={file.status} /><span className="mono">{formatSize(file.size)}</span></div>
       {error && <p className="error-message" role="alert">{error}</p>}
       {!details && !error && <Skeleton rows={3} />}

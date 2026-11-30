@@ -106,3 +106,79 @@ def test_checklist_review_saves_assignments_and_tracks_export_inclusion(service)
     reopened = client.get(path, headers=headers).json()
     assert reopened["checklist"][0]["status"] == "Needs review"
     assert reopened["review"]["checklist"][0]["fileId"] == file_id
+
+
+def test_zip_export_uses_snapshot_and_preserves_name_collisions(service):
+    from io import BytesIO
+    from urllib.parse import urlparse
+    from zipfile import ZipFile
+
+    _, headers, s3, store, owner = service
+    objects = ObjectStore(s3, "rootbox-tests")
+    client = TestClient(create_app(store, objects, StaticToken(owner, owner), organizer_enabled=True))
+    other = TestClient(create_app(store, objects, StaticToken(owner, "another-owner"), organizer_enabled=True))
+    worker = create_worker(s3, store)
+    files = [b"Version one", b"Version two"]
+    batch = client.post("/v1/uploads", headers=headers, json={
+        "files": [{"name": "../notes.txt", "size": len(content)} for content in files],
+    }).json()
+    for upload in batch["uploads"]:
+        row = store.get(owner, upload["file"]["id"])
+        s3.put_object(Bucket=objects.bucket, Key=row["object_key"], Body=files[upload["index"]])
+    for _ in range(6):
+        if not worker.run_once(wait=0):
+            break
+    base = f"/v1/batches/{batch['batchId']}"
+    review = client.get(base + "/organizer", headers=headers).json()["review"]
+    review["checklist"] = [{"label": "Architecture diagram", "required": True}]
+    for upload in batch["uploads"]:
+        review["files"][upload["file"]["id"]] = {"folder": "../Project", "included": True}
+    saved = client.put(base + "/organizer/review", headers=headers, json=review).json()["review"]
+    assert client.post(base + "/exports", headers=headers, json={"revision": saved["revision"]}).status_code == 409
+    response = client.post(base + "/exports", headers=headers, json={"revision": saved["revision"], "allowIncomplete": True})
+    assert response.status_code == 202
+    export = response.json()
+    assert export["status"] == "queued"
+    key = base + f"/exports/{export['id']}"
+    assert other.get(key, headers=headers).status_code == 404
+
+    edited = dict(saved, files={})
+    assert client.put(base + "/organizer/review", headers=headers, json=edited).status_code == 200
+    worker.run_once(wait=0)
+    ready = client.get(key, headers=headers).json()
+    assert ready["status"] == "ready"
+    archive_key = urlparse(ready["downloadUrl"]).path.removeprefix("/")
+    with ZipFile(BytesIO(s3.get_object(Bucket=objects.bucket, Key=archive_key)["Body"].read())) as archive:
+        assert set(archive.namelist()) == {"Project/notes.txt", "Project/notes (2).txt"}
+        assert {archive.read(name) for name in archive.namelist()} == set(files)
+
+
+def test_organizer_file_actions_are_owner_only_and_recoverable(service):
+    _, headers, s3, store, owner = service
+    objects = ObjectStore(s3, "rootbox-tests")
+    client = TestClient(create_app(store, objects, StaticToken(owner, owner), organizer_enabled=True))
+    other = TestClient(create_app(store, objects, StaticToken(owner, "other-owner"), organizer_enabled=True))
+    worker = create_worker(s3, store)
+    content = b"First version"
+    batch = client.post("/v1/uploads", headers=headers, json={"files": [{"name": "file.txt", "size": len(content)}]}).json()
+    file_id = batch["uploads"][0]["file"]["id"]
+    row = store.get(owner, file_id)
+    s3.put_object(Bucket=objects.bucket, Key=row["object_key"], Body=content)
+    for _ in range(5):
+        if not worker.run_once(wait=0):
+            break
+    base = f"/v1/batches/{batch['batchId']}/organizer/files/{file_id}"
+    assert other.get(base + "/text", headers=headers).status_code == 404
+    assert client.get(base + "/text", headers=headers).json()["text"] == "First version"
+    renamed = client.post(base + "/rename", headers=headers, json={"name": "new-file.txt"})
+    assert renamed.status_code == 200
+    assert client.get("/v1/library", headers=headers).json()["files"][0]["name"] == "new-file.txt"
+    revised = client.post(base + "/revisions", headers=headers, json={"size": 15})
+    assert revised.status_code == 201
+    assert revised.json()["file"]["name"] == "new-file.txt"
+    assert revised.json()["file"]["id"] != file_id
+    assert client.post(base + "/delete", headers=headers).status_code == 200
+    assert client.get(f"/v1/files/{file_id}/download", headers=headers).status_code == 404
+    assert client.get("/v1/library", headers=headers).json()["files"] == []
+    assert client.post(base + "/restore", headers=headers).status_code == 200
+    assert client.get(f"/v1/files/{file_id}", headers=headers).json()["name"] == "new-file.txt"

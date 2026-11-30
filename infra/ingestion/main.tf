@@ -48,6 +48,23 @@ resource "aws_s3_bucket_cors_configuration" "upload" {
   }
 }
 
+resource "aws_s3_bucket_lifecycle_configuration" "exports" {
+  bucket = aws_s3_bucket.raw.id
+
+  rule {
+    id     = "expire-zip-exports"
+    status = "Enabled"
+
+    filter {
+      prefix = "exports/"
+    }
+
+    expiration {
+      days = 2
+    }
+  }
+}
+
 resource "aws_sqs_queue" "dead_letter" {
   name                      = "${var.name_prefix}-dead-letter"
   message_retention_seconds = 1209600

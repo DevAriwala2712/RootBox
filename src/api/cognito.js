@@ -1,4 +1,5 @@
 const TRANSACTION_KEY = 'rootbox-cognito-transaction';
+const isReturnRoute = hash => /^#\/organizer(?:\/[a-f0-9-]{36})?$/i.test(hash);
 
 function base64url(bytes) {
   return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
@@ -23,7 +24,8 @@ export function createCognitoAuth({ domain, clientId }, browser) {
         client_id: clientId, redirect_uri: redirectUri, response_type: 'code', scope: 'openid',
         state, code_challenge_method: 'S256', code_challenge: base64url(new Uint8Array(digest)),
       });
-      sessionStorage.setItem(TRANSACTION_KEY, JSON.stringify({ state, verifier }));
+      const returnRoute = isReturnRoute(location.hash) ? location.hash : '';
+      sessionStorage.setItem(TRANSACTION_KEY, JSON.stringify({ state, verifier, returnRoute }));
       location.assign(authorize.href);
     },
     async complete() {
@@ -55,7 +57,13 @@ export function createCognitoAuth({ domain, clientId }, browser) {
         });
         if (response.ok) {
           const { access_token: accessToken } = await response.json();
-          if (typeof accessToken === 'string' && accessToken) return accessToken;
+          if (typeof accessToken === 'string' && accessToken) {
+            if (isReturnRoute(transaction.returnRoute)) {
+              url.hash = transaction.returnRoute;
+              history.replaceState(history.state, '', url.href);
+            }
+            return accessToken;
+          }
         }
       } catch {
         // Show the same recovery action for connection and response errors.

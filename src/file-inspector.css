@@ -1,0 +1,137 @@
+.workspace-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.file-inspector {
+  min-width: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.file-inspector-heading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 5px 12px 5px 16px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--sidebar);
+}
+
+.file-inspector-heading .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+}
+
+.file-inspector-content {
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 20px 20px;
+}
+
+.file-inspector-content h2 {
+  margin: 0 0 8px;
+  font-size: 1.22rem;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.file-inspector .detail-list {
+  margin: 16px 0 20px;
+}
+
+.file-inspector .detail-list > div {
+  padding: 8px 0;
+}
+
+.file-inspector .detail-list dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.file-inspector [aria-label='Image preview'] {
+  margin-bottom: 16px;
+}
+
+.file-inspector img {
+  display: block;
+  max-width: 100%;
+  max-height: 250px;
+  margin-bottom: 8px;
+  object-fit: contain;
+}
+
+.file-inspector-content > .caption {
+  margin-bottom: 12px;
+}
+
+.file-inspector .text-preview {
+  max-height: 240px;
+}
+
+.file-inspector-actions {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--rule);
+}
+
+dialog.file-inspector[open] {
+  position: fixed;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 460px);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--rule);
+}
+
+dialog.file-inspector::backdrop {
+  background: rgb(25 27 23 / 28%);
+}
+
+@media (min-width: 1060px) {
+  .workspace-content.has-file-inspector {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 390px);
+  }
+
+  .file-inspector-rail {
+    border-left: 1px solid var(--rule);
+  }
+
+  aside.file-inspector {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 65px);
+    max-height: calc(100dvh - 65px);
+  }
+}
+
+@media (1060px <= width <= 1450px) {
+  .has-file-inspector .workspace-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .has-file-inspector .pipeline-aside {
+    margin-top: 20px;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--rule);
+    border-left: 0;
+  }
+}

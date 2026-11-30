@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { api } from './api/index.js';
 import { FileDetails, Icon, Logo } from './components/ui.jsx';
 import Upload from './pages/Upload.jsx';
@@ -8,6 +8,7 @@ import CloudDashboard from './pages/CloudDashboard.jsx';
 import Legal from './pages/Legal.jsx';
 import Organizer from './pages/Organizer.jsx';
 import OrganizerHome from './pages/OrganizerHome.jsx';
+import './file-inspector.css';
 
 function getRoute() { return window.location.hash.replace(/^#\/?/, '').split('?')[0] || 'upload'; }
 const routeLabels = { upload: 'Upload', results: 'Results', dashboard: 'Pipeline dashboard', organizer: 'Organize batch', terms: 'Terms of Service', privacy: 'Privacy Policy' };
@@ -61,11 +62,22 @@ export default function App() {
   const [detailQuery, setDetailQuery] = useState('');
   const [selectedId, setSelectedId] = useState(null); const [burstBusy, setBurstBusy] = useState(false);
   const toastTimer = useRef(null); const main = useRef(null); const firstRoute = useRef(true);
+  const detailTrigger = useRef(null);
+  const restoreDetailFocus = useRef(false);
   const notify = useCallback((message, kind = 'success') => { clearTimeout(toastTimer.current); setToast({ message, kind }); toastTimer.current = setTimeout(() => setToast(null), kind === 'error' ? 14000 : 6000); }, []);
-  const closeDetails = useCallback(() => setSelectedId(null), []);
+  const closeDetails = useCallback(() => {
+    restoreDetailFocus.current = true;
+    setSelectedId(null);
+  }, []);
+  useLayoutEffect(() => {
+    if (selectedId !== null || !restoreDetailFocus.current) return;
+    restoreDetailFocus.current = false;
+    const trigger = detailTrigger.current;
+    (trigger?.isConnected ? trigger : main.current)?.focus({ preventScroll: true });
+  }, [selectedId]);
   useEffect(() => {
     let active = true;
-    api.load().then(() => { if (active) setLoading(false); }).catch(() => { if (active) { setLoading(false); setLoadError(true); } });
+    api.load().then(() => { if (active) { setRoutePath(getRoute()); setLoading(false); } }).catch(() => { if (active) { setLoading(false); setLoadError(true); } });
     const navigate = () => { setRoutePath(getRoute()); setSelectedId(null); };
     window.addEventListener('hashchange', navigate);
     return () => { active = false; window.removeEventListener('hashchange', navigate); api.stop(); };
@@ -98,6 +110,43 @@ export default function App() {
     ...(snapshot.organizerEnabled ? [['organizer', 'Organizer', 'folder']] : []), ['dashboard', 'Dashboard', 'dashboard']];
   const cloud = api.isCloud;
   const done = snapshot.files.filter(file => file.status === 'done').length;
-  const shared = { snapshot, loading, onOpen: (id, file = null, query = '') => { setResultFile(file); setDetailQuery(query); setSelectedId(id); }, notify, onBurst: burst, busy: burstBusy };
-  return <><a href="#main-content" className="skip-link" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to content</a><div className="app-shell"><aside className="sidebar"><a href="#/upload" className="brand" aria-label="Rootbox home"><Logo /><span>rootbox<span className="brand-period">.</span></span></a><div className="workspace-label"><span className="workspace-monogram">R</span><div><strong>Rootbox workspace</strong><span>{cloud ? 'Connected environment' : 'Local environment'}</span></div><Icon name="chevron" size={13} /></div><div className="nav-label eyebrow">WORKSPACE</div><nav aria-label="Main navigation">{nav.map(([key, label, icon]) => <a key={key} href={`#/${key}`} className={`nav-link ${route === key ? 'active' : ''}`} aria-current={route === key ? 'page' : undefined}><Icon name={icon} size={17} /><span>{label}</span>{key === 'upload' && snapshot.metrics.queueDepth > 0 && <span className="nav-count mono">{snapshot.metrics.queueDepth}</span>}{key === 'results' && <span className="nav-count mono">{done}</span>}</a>)}</nav><div className="sidebar-bottom"><div className="environment-label"><span className="status-dot" /><span>{cloud ? 'Cloud upload mode' : 'Local simulation'}</span><span className="mono">v0.1</span></div><p>{cloud ? 'Uploads are stored in the configured object store.' : 'Files are processed in this session. No cloud connection required.'}</p><div className="sidebar-rule" /><a href="#/privacy"><Icon name="help" size={15} />Data & privacy</a></div></aside><div className="app-body"><header className="topbar"><div className="breadcrumb"><Icon name="folder" size={16} /><span>Workspace</span><span className="breadcrumb-slash">/</span><strong>{routeLabels[route] || 'Not found'}</strong></div><div className="topbar-right"><span className="demo-badge">{cloud ? 'CLOUD' : 'DEMO'}</span><span className="topbar-status"><span className="status-dot" />{cloud ? (snapshot.connectionError ? 'Connection interrupted' : 'Upload service') : snapshot.paused ? 'Pipeline paused' : 'Pipeline operational'}</span>{cloud && !snapshot.authRequired && <button className="button button-small" onClick={() => { closeDetails(); setResultFile(null); api.signOut(); }}>Sign out</button>}<span className="avatar" aria-label="Rootbox workspace">RB</span></div></header><main ref={main} id="main-content" tabIndex={-1} className={`main-content ${route === 'dashboard' ? 'dashboard-content' : ''}`}>{cloud && ['terms', 'privacy'].includes(route) ? <Legal kind={route} cloud /> : cloud && snapshot.authRequired ? <Connect onConnect={() => setLoadError(false)} authError={snapshot.authError} loading={loading} /> : (loadError && (!cloud || snapshot.connectionError)) ? <div className="empty-state"><h1>Workspace unavailable</h1><p>Reload the page to try again.</p><button className="button" onClick={() => window.location.reload()}>Reload workspace</button></div> : cloud && route === 'organizer' && batchId ? <Organizer key={batchId} batchId={batchId} /> : cloud && route === 'organizer' && snapshot.organizerEnabled ? <OrganizerHome /> : route === 'upload' ? <Upload {...shared} /> : route === 'results' ? <Results {...shared} /> : route === 'dashboard' ? cloud ? <CloudDashboard /> : <Dashboard {...shared} /> : ['terms', 'privacy'].includes(route) ? <Legal kind={route} /> : <div className="empty-state"><h1>Page not found</h1><a href="#/upload">Return to uploads</a></div>}</main><footer className="footer"><span>Rootbox <span className="footer-divider">/</span> File ingestion workspace</span><div><a href="#/terms">Terms of Service</a><a href="#/privacy">Privacy Policy</a><span className="mono">{cloud ? 'CLOUD' : 'LOCAL'}</span></div></footer></div></div>{toast && <div className={`toast ${toast.kind === 'error' ? 'toast-error' : ''}`} role={toast.kind === 'error' ? 'alert' : 'status'}><span>{toast.message}</span><button className="icon-button" aria-label="Dismiss notification" onClick={() => setToast(null)}><Icon name="close" size={15} /></button></div>}{selected && <FileDetails file={selected} query={detailQuery} onClose={closeDetails} onRetry={!cloud || selected.verified ? retry : undefined} loadPreview={cloud ? api.getFile : undefined} downloadFile={cloud ? api.downloadFile : undefined} />}</>;
+  const shared = {
+    snapshot, loading, notify, onBurst: burst, busy: burstBusy,
+    onOpen: (id, file = null, query = '') => {
+      detailTrigger.current = document.activeElement;
+      setResultFile(file);
+      setDetailQuery(query);
+      setSelectedId(id);
+    },
+  };
+  return <>
+    <a href="#main-content" className="skip-link" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to content</a>
+    <div className="app-shell">
+      <aside className="sidebar"><a href="#/upload" className="brand" aria-label="Rootbox home"><Logo /><span>rootbox<span className="brand-period">.</span></span></a><div className="workspace-label"><span className="workspace-monogram">R</span><div><strong>Rootbox workspace</strong><span>{cloud ? 'Connected environment' : 'Local environment'}</span></div><Icon name="chevron" size={13} /></div><div className="nav-label eyebrow">WORKSPACE</div><nav aria-label="Main navigation">{nav.map(([key, label, icon]) => <a key={key} href={`#/${key}`} className={`nav-link ${route === key ? 'active' : ''}`} aria-current={route === key ? 'page' : undefined}><Icon name={icon} size={17} /><span>{label}</span>{key === 'upload' && snapshot.metrics.queueDepth > 0 && <span className="nav-count mono">{snapshot.metrics.queueDepth}</span>}{key === 'results' && <span className="nav-count mono">{done}</span>}</a>)}</nav><div className="sidebar-bottom"><div className="environment-label"><span className="status-dot" /><span>{cloud ? 'Cloud upload mode' : 'Local simulation'}</span><span className="mono">v0.1</span></div><p>{cloud ? 'Uploads are stored in the configured object store.' : 'Files are processed in this session. No cloud connection required.'}</p><div className="sidebar-rule" /><a href="#/privacy"><Icon name="help" size={15} />Data & privacy</a></div></aside>
+      <div className="app-body">
+        <header className="topbar"><div className="breadcrumb"><Icon name="folder" size={16} /><span>Workspace</span><span className="breadcrumb-slash">/</span><strong>{routeLabels[route] || 'Not found'}</strong></div><div className="topbar-right"><span className="demo-badge">{cloud ? 'CLOUD' : 'DEMO'}</span><span className="topbar-status"><span className="status-dot" />{cloud ? (snapshot.connectionError ? 'Connection interrupted' : 'Upload service') : snapshot.paused ? 'Pipeline paused' : 'Pipeline operational'}</span>{cloud && !snapshot.authRequired && <button className="button button-small" onClick={() => { setSelectedId(null); setResultFile(null); api.signOut(); }}>Sign out</button>}<span className="avatar" aria-label="Rootbox workspace">RB</span></div></header>
+        <div className={`workspace-content${selected ? ' has-file-inspector' : ''}`}>
+          <main ref={main} id="main-content" tabIndex={-1} className={`main-content ${route === 'dashboard' ? 'dashboard-content' : ''}`}>
+            {cloud && ['terms', 'privacy'].includes(route) ? <Legal kind={route} cloud />
+              : cloud && snapshot.authRequired ? <Connect onConnect={() => setLoadError(false)} authError={snapshot.authError} loading={loading} />
+              : (loadError && (!cloud || snapshot.connectionError)) ? <div className="empty-state"><h1>Workspace unavailable</h1><p>Reload the page to try again.</p><button className="button" onClick={() => window.location.reload()}>Reload workspace</button></div>
+              : cloud && route === 'organizer' && batchId ? <Organizer key={batchId} batchId={batchId} />
+              : cloud && route === 'organizer' && snapshot.organizerEnabled ? <OrganizerHome />
+              : route === 'upload' ? <Upload {...shared} />
+              : route === 'results' ? <Results {...shared} />
+              : route === 'dashboard' ? cloud ? <CloudDashboard /> : <Dashboard {...shared} />
+              : ['terms', 'privacy'].includes(route) ? <Legal kind={route} />
+              : <div className="empty-state"><h1>Page not found</h1><a href="#/upload">Return to uploads</a></div>}
+          </main>
+          {selected && <div className="file-inspector-rail">
+            <FileDetails key={selected.id} file={selected} query={detailQuery} onClose={closeDetails}
+              onRetry={!cloud || selected.verified ? retry : undefined} loadPreview={cloud ? api.getFile : undefined}
+              downloadFile={cloud ? api.downloadFile : undefined} />
+          </div>}
+        </div>
+        <footer className="footer"><span>Rootbox <span className="footer-divider">/</span> File ingestion workspace</span><div><a href="#/terms">Terms of Service</a><a href="#/privacy">Privacy Policy</a><span className="mono">{cloud ? 'CLOUD' : 'LOCAL'}</span></div></footer>
+      </div>
+    </div>
+    {toast && <div className={`toast ${toast.kind === 'error' ? 'toast-error' : ''}`} role={toast.kind === 'error' ? 'alert' : 'status'}><span>{toast.message}</span><button className="icon-button" aria-label="Dismiss notification" onClick={() => setToast(null)}><Icon name="close" size={15} /></button></div>}
+  </>;
 }

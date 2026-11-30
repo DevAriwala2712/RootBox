@@ -84,6 +84,18 @@ class ObjectStore:
         with source.open("rb") as body:
             self.client.put_object(Bucket=self.bucket, Key=key, Body=body, ContentType="image/jpeg")
 
+    def put_archive(self, key, source):
+        with source.open("rb") as body:
+            self.client.put_object(Bucket=self.bucket, Key=key, Body=body, ContentType="application/zip")
+
+    def read_text(self, key, maximum):
+        result = self.client.get_object(Bucket=self.bucket, Key=key)
+        with closing(result["Body"]) as stream:
+            data = stream.read(maximum + 1)
+        if len(data) > maximum or b"\x00" in data:
+            raise ValueError("Source is not editable text.")
+        return data.decode("utf-8")
+
     def preview_url(self, key):
         return self.client.generate_presigned_url(
             "get_object", Params={"Bucket": self.bucket, "Key": key}, ExpiresIn=120,

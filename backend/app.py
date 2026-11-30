@@ -1,5 +1,6 @@
 import logging
 import os
+from pathlib import Path
 from uuid import UUID
 from typing import Literal
 
@@ -14,12 +15,14 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
 from .auth import CognitoToken, StaticToken, unauthorized
+from .exports import ExportError, snapshot_files
 from .organizer import suggest_folder
 from .review import OrganizerReview, checklist_status
 from .storage import ObjectStore
 from .store import FileStore
 
 MAX_FILE_SIZE = 100_000_000
+MAX_EDIT_BYTES = 100_000
 logger = logging.getLogger(__name__)
 
 
@@ -30,6 +33,25 @@ class UploadFileSpec(BaseModel):
 
 class UploadBatch(BaseModel):
     files: list[UploadFileSpec] = Field(min_length=1, max_length=300)
+
+
+class ExportRequest(BaseModel):
+    revision: int = Field(ge=0)
+    allow_incomplete: bool = Field(default=False, alias="allowIncomplete")
+
+
+class RenameRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+
+
+class RevisionRequest(BaseModel):
+    size: int = Field(strict=True, ge=1, le=MAX_EDIT_BYTES)
+
+
+def is_editable_text(row):
+    return (row["status"] == "done" and row["size"] <= MAX_EDIT_BYTES
+            and row["detected_type"] in {"Text", "CSV", "JSON"}
+            and Path(row["name"]).suffix.lower() in {".txt", ".md", ".csv", ".json"})
 
 
 def present(row):
@@ -76,16 +98,20 @@ def create_app(store, objects, verify_token, origins=(), *, organizer_enabled=Fa
     def healthy():
         return {"status": "ok"}
 
-    @app.post("/v1/uploads", status_code=201)
-    def create_upload(body: UploadBatch, user: str = Depends(owner)):
+    def validated_uploads(files):
         accepted, rejected = [], []
-        for index, file in enumerate(body.files):
+        for index, file in enumerate(files):
             if not file.name.strip() or any(ord(char) < 32 for char in file.name):
                 rejected.append({"index": index, "reason": "Invalid file name."})
             elif not 0 < file.size <= MAX_FILE_SIZE:
                 rejected.append({"index": index, "reason": "File must be between 1 byte and 100 MB."})
             else:
                 accepted.append((index, file))
+        return accepted, rejected
+
+    @app.post("/v1/uploads", status_code=201)
+    def create_upload(body: UploadBatch, user: str = Depends(owner)):
+        accepted, rejected = validated_uploads(body.files)
         if not accepted:
             return {"batchId": None, "uploads": [], "rejected": rejected}
         batch, uploads = store.create(user, [file for _, file in accepted], objects.sign)
@@ -103,13 +129,16 @@ def create_app(store, objects, verify_token, origins=(), *, organizer_enabled=Fa
         row = store.get(user, file_id)
         if row is None:
             raise HTTPException(404, "File not found.")
+        return present(complete_upload(row))
+
+    def complete_upload(row):
         if row["status"] == "uploading":
             if not objects.matches(row["object_key"], row["size"]):
                 raise HTTPException(409, "The stored upload is missing or has the wrong size.")
-            row = store.complete(user, file_id)
+            row = store.complete(row["owner_id"], row["id"])
         if row["uploaded_at"] is None:
             raise HTTPException(409, "The stored upload is missing or has the wrong size.")
-        return present(row)
+        return row
 
     @app.post("/v1/files/{file_id}/retry", status_code=202)
     def retry(file_id: UUID, user: str = Depends(owner)):
@@ -184,13 +213,20 @@ def create_app(store, objects, verify_token, origins=(), *, organizer_enabled=Fa
             raise HTTPException(404, "Batch not found.")
         return present_organizer(batch_id, current)
 
-    def present_organizer(batch_id, current):
-        batch, rows = current
-        review = OrganizerReview.model_validate({
+    def saved_review(batch):
+        return OrganizerReview.model_validate({
             **batch["organizer_review"], "revision": batch["organizer_revision"],
         }).model_dump(mode="json", by_alias=True)
+
+    def present_organizer(batch_id, current):
+        batch, rows = current
+        review = saved_review(batch)
         files = []
+        removed = []
         for row in rows:
+            if row["removed_at"]:
+                removed.append({"id": str(row["id"]), "name": row["name"]})
+                continue
             folder = keyword = None
             if row["status"] == "done":
                 folder, keyword, reason = suggest_folder(row["name"], row["extracted_text"])
@@ -201,9 +237,14 @@ def create_app(store, objects, verify_token, origins=(), *, organizer_enabled=Fa
             files.append({
                 "id": str(row["id"]), "name": row["name"], "status": row["status"],
                 "size": row["size"], "sha256": row["content_sha256"],
+                "revisionOf": str(row["revision_of"]) if row["revision_of"] else None,
+                "editableText": is_editable_text(row),
                 "folder": folder, "keyword": keyword, "reason": reason,
             })
-        return {"batchId": str(batch_id), "files": files, "review": review, "checklist": checklist_status(review, rows)}
+        return {
+            "batchId": str(batch_id), "files": files, "removed": removed,
+            "review": review, "checklist": checklist_status(review, [row for row in rows if row["removed_at"] is None]),
+        }
 
     @app.put("/v1/batches/{batch_id}/organizer/review")
     def save_batch_review(batch_id: UUID, review: OrganizerReview, user: str = Depends(owner)):
@@ -226,6 +267,94 @@ def create_app(store, objects, verify_token, origins=(), *, organizer_enabled=Fa
             "id": str(row["id"]), "createdAt": row["created_at"].isoformat(),
             "name": row["first_file"] or "Empty batch", "total": row["total"], "ready": row["ready"],
         } for row in store.organizer_batches(user)]}
+
+    def editable_file(user, batch_id, file_id):
+        row = store.get(user, file_id) if can_organize(user) else None
+        if row is None or row["batch_id"] != batch_id:
+            raise HTTPException(404, "File not found.")
+        if not is_editable_text(row):
+            raise HTTPException(409, "Edit text is available for processed TXT, Markdown, CSV, and JSON files up to 100 KB.")
+        return row
+
+    @app.get("/v1/batches/{batch_id}/organizer/files/{file_id}/text")
+    def edit_text(batch_id: UUID, file_id: UUID, user: str = Depends(owner)):
+        row = editable_file(user, batch_id, file_id)
+        try:
+            return {"text": objects.read_text(row["download_key"], MAX_EDIT_BYTES)}
+        except (UnicodeError, ValueError) as exc:
+            raise HTTPException(409, "The source is not editable UTF-8 text.") from exc
+
+    @app.post("/v1/batches/{batch_id}/organizer/files/{file_id}/revisions", status_code=201)
+    def create_revision(batch_id: UUID, file_id: UUID, body: RevisionRequest, user: str = Depends(owner)):
+        editable_file(user, batch_id, file_id)
+        try:
+            result = store.prepare_revision(user, batch_id, file_id, body.size, objects.sign)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        if result is None:
+            raise HTTPException(404, "File not found.")
+        row, upload = result
+        return {"file": present(row), **upload}
+
+    @app.post("/v1/batches/{batch_id}/organizer/files/{file_id}/rename")
+    def rename_file(batch_id: UUID, file_id: UUID, body: RenameRequest, user: str = Depends(owner)):
+        name = body.name.strip()
+        if not name or name in {".", ".."} or any(ord(char) < 32 or char in "/\\"
+                                                   for char in name):
+            raise HTTPException(422, "Enter a file name without path separators.")
+        if not can_organize(user) or not store.change_batch_file(user, batch_id, file_id, "rename", name):
+            raise HTTPException(404, "File not found.")
+        return {"ok": True}
+
+    @app.post("/v1/batches/{batch_id}/organizer/files/{file_id}/{action}")
+    def remove_or_restore_file(batch_id: UUID, file_id: UUID, action: Literal["delete", "restore"], user: str = Depends(owner)):
+        if not can_organize(user) or not store.change_batch_file(user, batch_id, file_id, action):
+            raise HTTPException(404, "File not found.")
+        return {"ok": True}
+
+    def present_export(row):
+        return {
+            "id": str(row["id"]), "status": row["status"], "error": row["error"],
+            "createdAt": row["created_at"].isoformat(), "expiresAt": row["expires_at"].isoformat(),
+            "downloadUrl": objects.download_url(row["object_key"], "rootbox-batch.zip") if row["object_key"] else None,
+        }
+
+    @app.post("/v1/batches/{batch_id}/exports", status_code=202)
+    def create_export(batch_id: UUID, body: ExportRequest, user: str = Depends(owner)):
+        if not can_organize(user):
+            raise HTTPException(404, "Batch not found.")
+        with store.connect() as conn:
+            current = store.read_organizer(conn, user, batch_id, lock=True)
+            if current is None:
+                raise HTTPException(404, "Batch not found.")
+            batch, rows = current
+            if batch["organizer_revision"] != body.revision:
+                raise HTTPException(409, "The review changed. Reload before creating an export.")
+            pending = conn.execute(
+                """SELECT 1 FROM batch_exports WHERE batch_id = %s AND expires_at > now()
+                   AND status IN ('queued', 'building') LIMIT 1""", (batch_id,),
+            ).fetchone()
+            if pending:
+                raise HTTPException(409, "This batch already has an export in progress.")
+            try:
+                entries = snapshot_files([row for row in rows if row["removed_at"] is None],
+                                         saved_review(batch), body.allow_incomplete)
+            except ExportError as exc:
+                raise HTTPException(409, str(exc)) from exc
+            return present_export(store.queue_export(conn, user, batch_id, entries))
+
+    @app.get("/v1/batches/{batch_id}/exports")
+    def list_exports(batch_id: UUID, user: str = Depends(owner)):
+        if not can_organize(user):
+            raise HTTPException(404, "Batch not found.")
+        return {"exports": [present_export(row) for row in store.exports(user, batch_id)]}
+
+    @app.get("/v1/batches/{batch_id}/exports/{export_id}")
+    def get_export(batch_id: UUID, export_id: UUID, user: str = Depends(owner)):
+        rows = store.exports(user, batch_id, export_id) if can_organize(user) else []
+        if not rows:
+            raise HTTPException(404, "Export not found or expired.")
+        return present_export(rows[0])
 
     return app
 

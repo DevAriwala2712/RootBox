@@ -82,6 +82,19 @@ export function createCloudApi(baseUrl, { cognito, browser = window } = {}) {
     publish({ files: [showFile(file), ...snapshot.files.filter(row => row.id !== file.id)] });
   }
 
+  function organizerFilePath(batchId, fileId) {
+    return '/v1/batches/' + encodeURIComponent(batchId) + '/organizer/files/' + encodeURIComponent(fileId);
+  }
+
+  async function transferUpload(item, file, completePath, scope = generation) {
+    const response = await browser.fetch(item.url, {
+      method: 'PUT', headers: item.headers, body: file, signal: AbortSignal.timeout(300000),
+    });
+    if (scope !== generation) return;
+    if (!response.ok && response.status !== 412) throw new Error('Transfer failed. Select the file to try again.');
+    return request(completePath, { method: 'POST' });
+  }
+
   async function refresh() {
     const scope = generation;
     const id = ++requestId;
@@ -155,12 +168,7 @@ export function createCloudApi(baseUrl, { cognito, browser = window } = {}) {
           requestId += 1;
           upsert(item.file);
           try {
-            const response = await browser.fetch(item.url, {
-              method: 'PUT', headers: item.headers, body: file, signal: AbortSignal.timeout(300000),
-            });
-            if (scope !== generation) return;
-            if (!response.ok && response.status !== 412) throw new Error('Transfer failed. Select the file to try again.');
-            const saved = await request('/v1/uploads/' + item.file.id + '/complete', { method: 'POST' });
+            const saved = await transferUpload(item, file, '/v1/uploads/' + item.file.id + '/complete', scope);
             if (scope !== generation) return;
             transferring.delete(item.file.id);
             requestId += 1;
@@ -207,6 +215,25 @@ export function createCloudApi(baseUrl, { cognito, browser = window } = {}) {
     async downloadFile(id) { return (await request('/v1/files/' + id + '/download')).url; },
     getMetrics() { return request('/v1/pipeline/metrics'); },
     getOrganizerBatches() { return request('/v1/batches'); },
+    getOrganizerText(batchId, fileId) { return request(organizerFilePath(batchId, fileId) + '/text'); },
+    updateOrganizerFile(batchId, fileId, action, body) {
+      return request(organizerFilePath(batchId, fileId) + '/' + action, { method: 'POST', body });
+    },
+    async createOrganizerRevision(batchId, fileId, text) {
+      const bytes = new Blob([text]);
+      if (!bytes.size || bytes.size > 100000) throw new Error('Enter between 1 byte and 100 KB of UTF-8 text.');
+      const upload = await request(organizerFilePath(batchId, fileId) + '/revisions', {
+        method: 'POST', body: { size: bytes.size },
+      });
+      return transferUpload(upload, bytes, '/v1/uploads/' + upload.file.id + '/complete');
+    },
+    getBatchExports(batchId) { return request('/v1/batches/' + encodeURIComponent(batchId) + '/exports'); },
+    createBatchExport(batchId, body) {
+      return request('/v1/batches/' + encodeURIComponent(batchId) + '/exports', { method: 'POST', body });
+    },
+    getBatchExport(batchId, exportId) {
+      return request('/v1/batches/' + encodeURIComponent(batchId) + '/exports/' + encodeURIComponent(exportId));
+    },
     saveBatchReview(batchId, body) {
       return request('/v1/batches/' + encodeURIComponent(batchId) + '/organizer/review', { method: 'PUT', body });
     },

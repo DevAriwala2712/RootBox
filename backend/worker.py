@@ -14,6 +14,7 @@ import boto3
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
+from .exports import build_next_export
 from .storage import ObjectStore
 from .store import FileStore
 
@@ -110,6 +111,7 @@ class Worker:
 
     def run_once(self, wait=20):
         self.store.heartbeat(self.id)
+        build_next_export(self.store, self.objects)
         self.store.dispatch_retry(lambda key: self.sqs.send_message(
             QueueUrl=self.queue,
             MessageBody=json.dumps({"rootboxRetry": 1, "bucket": self.objects.bucket, "key": key}),
