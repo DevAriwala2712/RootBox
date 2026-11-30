@@ -51,6 +51,10 @@ def snapshot_files(files, review, allow_incomplete):
         raise ExportError("Confirm export without these required items: " + ", ".join(missing) + ".")
     decisions = review["files"]
     selection = [row for row in files if row["status"] == "done" and decisions.get(str(row["id"]), {}).get("included")]
+    return snapshot_selection(selection, decisions)
+
+
+def snapshot_selection(selection, decisions):
     if not selection:
         raise ExportError("Include at least one processed file before building a ZIP.")
     if sum(row["size"] for row in selection) > MAX_EXPORT_BYTES:
