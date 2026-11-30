@@ -11,6 +11,14 @@ export function checklistStatus(item, file, decision, candidates = []) {
   return file || candidates.length ? 'Needs review' : 'Missing';
 }
 
+export function organizerFileLabel(file, files) {
+  const peers = files.filter(row => row.name === file.name && Boolean(row.revisionOf) === Boolean(file.revisionOf));
+  const index = peers.findIndex(row => row.id === file.id);
+  if (file.revisionOf) return `${file.name} (revision ${index + 2})`;
+  if (peers.length > 1) return `${file.name} (file ${index + 1})`;
+  return file.name;
+}
+
 export default function OrganizerChecklist({ review, files, suggestions = [], update }) {
   function setItem(index, patch) {
     update(items => items.map((item, i) => i === index ? { ...item, ...patch } : item));
@@ -41,7 +49,7 @@ export default function OrganizerChecklist({ review, files, suggestions = [], up
             </td>
             <td><select aria-label={`File for ${item.label}`} value={item.fileId || ''} onChange={event => setItem(index, { fileId: event.target.value || null })}>
               <option value="">Choose a file</option>
-              {files.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
+              {files.map(row => <option key={row.id} value={row.id}>{organizerFileLabel(row, files)}</option>)}
             </select>
             {file && !decision?.included && <p className="caption">Excluded from ZIP. Include it or choose a replacement.</p>}
             {candidates.length > 0 && <div className="organizer-candidates">{candidates.map(candidate => {

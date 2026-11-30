@@ -5,7 +5,7 @@ import { Icon, SearchHighlight, Skeleton, Status, Tag } from '../components/ui.j
 
 import OrganizerFileActions from './OrganizerFileActions.jsx';
 
-export default function OrganizerPreview({ batchId, file, disabled, onClose, onChange }) {
+export default function OrganizerPreview({ batchId, file, disabled, closeDisabled, onClose, onChange, onMutation }) {
   const [details, setDetails] = useState(null);
   const [error, setError] = useState('');
   const [imageError, setImageError] = useState(false);
@@ -23,11 +23,11 @@ export default function OrganizerPreview({ batchId, file, disabled, onClose, onC
   return <aside className="organizer-preview" aria-label="File preview" id="organizer-preview">
     <div className="organizer-preview-heading">
       <h2>File preview</h2>
-      {file && <button className="icon-button" aria-label="Close preview" onClick={onClose}><Icon name="close" /></button>}
+      {file && <button className="icon-button" aria-label="Close preview" disabled={closeDisabled} onClick={onClose}><Icon name="close" /></button>}
     </div>
     {!file ? <p className="muted">Select a file to inspect its contents.</p> : <>
       <h3>{file.name}</h3>
-      <OrganizerFileActions batchId={batchId} file={file} disabled={disabled} onChange={onChange} />
+      <OrganizerFileActions batchId={batchId} file={file} disabled={disabled} onChange={onChange} onMutation={onMutation} />
       <div className="organizer-preview-meta"><Status status={file.status} /><span className="mono">{formatSize(file.size)}</span></div>
       {error && <p className="error-message" role="alert">{error}</p>}
       {!details && !error && <Skeleton rows={3} />}

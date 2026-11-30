@@ -8,7 +8,7 @@ const confirmCopy = {
   delete: ['Delete file?', 'Move this file to Removed files and clear its ZIP selection and checklist assignments.', 'Delete file'],
 };
 
-export default function OrganizerFileActions({ batchId, file, disabled, onChange }) {
+export default function OrganizerFileActions({ batchId, file, disabled, onChange, onMutation }) {
   const [mode, setMode] = useState('');
   const [value, setValue] = useState('');
   const [action, setAction] = useState('');
@@ -32,6 +32,7 @@ export default function OrganizerFileActions({ batchId, file, disabled, onChange
 
   async function apply() {
     setBusy(true);
+    onMutation(true);
     setError('');
     setAction('');
     try {
@@ -44,6 +45,7 @@ export default function OrganizerFileActions({ batchId, file, disabled, onChange
       setError(failure.message);
     } finally {
       setBusy(false);
+      onMutation(false);
     }
   }
 

@@ -3,7 +3,7 @@ import { api } from '../api/index.js';
 import { formatSize } from '../api/model.js';
 import { EmptyState, Icon, Skeleton, Status } from '../components/ui.jsx';
 import ConfirmAction from '../components/ConfirmAction.jsx';
-import OrganizerChecklist, { checklistStatus } from './OrganizerChecklist.jsx';
+import OrganizerChecklist, { checklistStatus, organizerFileLabel } from './OrganizerChecklist.jsx';
 import OrganizerExports from './OrganizerExports.jsx';
 import OrganizerPreview from './OrganizerPreview.jsx';
 
@@ -73,11 +73,12 @@ function FileReview({ files, review, setReview, selected, onPreview }) {
           const decision = review.files[file.id];
           const group = seen.get(file.sha256);
           const temporary = temporaryFile(file.name);
+          const title = organizerFileLabel(file, files);
           return <tr key={file.id} className={selected === file.id ? 'organizer-selected' : undefined}>
             <td>
               <button className="file-name organizer-file-name" onClick={() => onPreview(file.id)}
                 aria-controls="organizer-preview" aria-pressed={selected === file.id}>
-                <span className="file-glyph"><Icon name="files" size={16} /></span><span>{file.name}</span>
+                <span className="file-glyph"><Icon name="files" size={16} /></span><span>{title}</span>
               </button>
               <div className="organizer-file-meta"><Status status={file.status} /><span className="mono">{formatSize(file.size)}</span></div>
               {temporary && <p className="caption">Temporary file. Consider leaving it out.</p>}
@@ -85,7 +86,7 @@ function FileReview({ files, review, setReview, selected, onPreview }) {
                 onClick={() => keepOnly(file, group)}>Keep only this copy</button>}
             </td>
             <td>
-              <select aria-label={`Folder for ${file.name}`} value={decision?.folder || ''} disabled={file.status !== 'done'}
+              <select aria-label={`Folder for ${title}`} value={decision?.folder || ''} disabled={file.status !== 'done'}
                 onChange={event => changeFile(file.id, { folder: event.target.value || null })}>
                 <option value="">{file.folder || 'Pending'}</option>
                 {folders.map(name => <option key={name}>{name}</option>)}
@@ -95,7 +96,7 @@ function FileReview({ files, review, setReview, selected, onPreview }) {
             <td><label className="organizer-include">
               <input type="checkbox" checked={decision?.included ?? false} disabled={file.status !== 'done'}
                 onChange={event => changeFile(file.id, { included: event.target.checked })} />
-              <span className="sr-only">Include {file.name} in ZIP</span>
+              <span className="sr-only">Include {title} in ZIP</span>
             </label></td>
           </tr>;
         })}</tbody>
@@ -112,6 +113,7 @@ export default function Organizer({ batchId }) {
   const [selected, setSelected] = useState(null);
   const [restore, setRestore] = useState(null);
   const [working, setWorking] = useState(true);
+  const [fileMutating, setFileMutating] = useState(false);
   const [message, setMessage] = useState('');
   const [refresh, setRefresh] = useState(0);
 
@@ -175,7 +177,7 @@ export default function Organizer({ batchId }) {
   const file = files.find(row => row.id === selected);
   const dirty = Boolean(draft && draft !== batch?.review);
   useEffect(() => {
-    if (dirty || working || !batch) return;
+    if (dirty || working || fileMutating || !batch) return;
     const settled = new Set(workspace.files.filter(row =>
       row.batchId === batchId && ['done', 'failed'].includes(row.status)
     ).map(row => row.id));
@@ -184,7 +186,7 @@ export default function Organizer({ batchId }) {
       setDraft(null);
       setRefresh(count => count + 1);
     }
-  }, [batch, batchId, dirty, working, workspace.files]);
+  }, [batch, batchId, dirty, working, fileMutating, workspace.files]);
   const included = files.filter(row => row.status === 'done' && draft?.files[row.id]?.included);
   const statusFor = item => checklistStatus(item, files.find(row => row.id === item.fileId), draft.files[item.fileId]);
   const complete = draft?.checklist.filter(item => statusFor(item) === 'Complete').length ?? 0;
@@ -195,8 +197,8 @@ export default function Organizer({ batchId }) {
       <div><a className="text-link" href="#/organizer">All batches</a><h1>Organize batch</h1>
         <p>{files[0] ? files[0].name : 'Review files and prepare your export.'}</p></div>
       <div className="organizer-actions">
-        <button className="button button-small" disabled={working || dirty} onClick={reload}>Refresh batch</button>
-        <button className="button button-primary" disabled={!dirty || working} onClick={save}>Save review</button>
+        <button className="button button-small" disabled={working || fileMutating || dirty} onClick={reload}>Refresh batch</button>
+        <button className="button button-primary" disabled={!dirty || working || fileMutating} onClick={save}>Save review</button>
       </div>
     </div>
     {message && <p className="error-message" role="alert">{message} {dirty && <button className="inline-button"
@@ -207,10 +209,10 @@ export default function Organizer({ batchId }) {
         <span><strong className="mono">{files.length}</strong> files</span>
         <span><strong className="mono">{included.length}</strong> included in ZIP</span>
         <span><strong className="mono">{complete}/{draft.checklist.length}</strong> checklist complete</span>
-        <span className="muted" role="status">{working ? 'Saving…' : dirty ? 'Unsaved changes' : 'Review saved'}</span>
+        <span className="muted" role="status">{working || fileMutating ? 'Updating batch…' : dirty ? 'Unsaved changes' : 'Review saved'}</span>
       </div>
       <div className="organizer-layout">
-        <fieldset className="organizer-edit" disabled={working} aria-label="Edit batch review">
+        <fieldset className="organizer-edit" disabled={working || fileMutating} aria-label="Edit batch review">
           <FileReview files={files} review={draft} setReview={setDraft} selected={selected} onPreview={preview} />
           <OrganizerChecklist review={draft} files={files} suggestions={batch.checklist}
             update={transform => setDraft(current => ({ ...current, checklist: transform(current.checklist) }))} />
@@ -223,7 +225,8 @@ export default function Organizer({ batchId }) {
             </li>)}</ul>
           </details>}
         </fieldset>
-        <OrganizerPreview key={selected ?? 'empty'} batchId={batchId} file={file} disabled={dirty || working}
+        <OrganizerPreview key={selected ?? 'empty'} batchId={batchId} file={file} disabled={dirty || working} closeDisabled={fileMutating}
+          onMutation={setFileMutating}
           onClose={() => setSelected(null)} onChange={id => { setSelected(id); reload(); }} />
       </div>
     </>}

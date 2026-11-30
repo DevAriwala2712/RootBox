@@ -15,14 +15,22 @@ export default function OrganizerExports({ batchId, revision, included, bytes, m
   useEffect(() => {
     let current = true;
     let timer;
+    let activeJob = jobs.some(running);
+    let failures = 0;
     async function load() {
       try {
         const result = await api.getBatchExports(batchId);
         if (!current) return;
+        failures = 0;
         setJobs(result.exports);
-        if (result.exports.some(running)) timer = setTimeout(load, 2000);
+        setError('');
+        activeJob = result.exports.some(running);
+        if (activeJob) timer = setTimeout(load, 2000);
       } catch (failure) {
-        if (current) setError(failure.message);
+        if (!current) return;
+        setError(failure.message);
+        failures += 1;
+        if (activeJob || failures < 3) timer = setTimeout(load, 4000);
       }
     }
     load();
