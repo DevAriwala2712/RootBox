@@ -1,3 +1,4 @@
+import { splitSearchHighlights } from '../api/search.js';
 import { useEffect, useRef, useState } from 'react';
 import { formatSize, formatTime } from '../api/model.js';
 
@@ -30,8 +31,13 @@ export function Status({ status }) {
   return <span className={`status status-${status}`}><span className="status-dot" />{labels[status] || status}</span>;
 }
 export function Tag({ children }) { return <span className="tag">{children}</span>; }
-export function FileName({ file, onOpen }) {
-  return <button className="file-name" onClick={() => onOpen(file.id)} title={`Inspect ${file.name}`}><span className="file-glyph"><Icon name="files" size={17} /></span><span>{file.name}</span></button>;
+export function SearchHighlight({ text, query = '' }) {
+  return splitSearchHighlights(text, query).map((part, index) =>
+    index % 2 ? <mark className="search-match" key={index}>{part}</mark> : part);
+}
+
+export function FileName({ file, onOpen, query = '' }) {
+  return <button className="file-name" onClick={() => onOpen(file.id)} title={`Inspect ${file.name}`}><span className="file-glyph"><Icon name="files" size={17} /></span><span><SearchHighlight text={file.name} query={query} /></span></button>;
 }
 export function Skeleton({ rows = 6 }) {
   return <div className="skeleton-list" role="status" aria-label="Loading workspace data"><span className="sr-only">Loading workspace data</span>{Array.from({ length: rows }, (_, i) => <div className="skeleton-row" key={i}><span className="skeleton wide" /><span className="skeleton medium" /><span className="skeleton short" /><span className="skeleton medium" /></div>)}</div>;
@@ -47,7 +53,7 @@ export function EmptyState({ title, children }) {
   return <div className="empty-state"><Icon name="folder" size={27} /><h3>{title}</h3><p>{children}</p></div>;
 }
 
-export function FileDetails({ file: summary, onClose, onRetry, loadPreview, downloadFile }) {
+export function FileDetails({ file: summary, onClose, onRetry, loadPreview, downloadFile, query = '' }) {
   const [details, setDetails] = useState(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [download, setDownload] = useState(null);
@@ -68,6 +74,15 @@ export function FileDetails({ file: summary, onClose, onRetry, loadPreview, down
     return () => { current = false; };
   }, [summary.id, summary.status, loadPreview]);
   const dialog = useRef(null);
+  const preview = useRef(null);
+  useEffect(() => {
+    const container = preview.current;
+    const match = container?.querySelector('mark');
+    if (!match || !query) return;
+    const bounds = container.getBoundingClientRect();
+    const top = match.getBoundingClientRect().top;
+    if (top >= bounds.bottom) container.scrollTop += top - bounds.top - 15;
+  }, [file.text, loaded, query]);
   useEffect(() => {
     const active = document.activeElement;
     const element = dialog.current;
@@ -76,7 +91,7 @@ export function FileDetails({ file: summary, onClose, onRetry, loadPreview, down
     element.addEventListener('cancel', close);
     return () => { element.removeEventListener('cancel', close); element.close(); active?.focus(); };
   }, [onClose]);
-  return <dialog ref={dialog} className="file-dialog" onClick={event => { if (event.target === dialog.current) onClose(); }} aria-labelledby="detail-heading"><div className="dialog-heading"><span className="eyebrow">FILE DETAILS</span><button className="icon-button" aria-label="Close file details" onClick={onClose}><Icon name="close" /></button></div><h2 id="detail-heading">{file.name}</h2><Status status={file.status} /><dl className="detail-list"><div><dt>File type</dt><dd>{file.type}</dd></div><div><dt>Size</dt><dd className="mono">{formatSize(file.size)}</dd></div><div><dt>{(file.cloud && !file.verified) || ['uploading', 'incomplete'].includes(file.status) ? 'Session created' : 'Uploaded'}</dt><dd className="mono">{new Date(file.uploadedAt).toLocaleDateString('en-GB')} {formatTime(file.uploadedAt)}</dd></div><div><dt>Attempts</dt><dd className="mono">{file.attempts}</dd></div><div><dt>Source</dt><dd>{file.cloud ? 'Cloud upload' : file.demo ? 'Demo file' : 'Local upload'}</dd></div><div><dt>Tags</dt><dd>{file.tags.map(t => <Tag key={t}>{t}</Tag>)}</dd></div></dl>{file.hasPreview && <section aria-label="Image preview">
+  return <dialog ref={dialog} className="file-dialog" onClick={event => { if (event.target === dialog.current) onClose(); }} aria-labelledby="detail-heading"><div className="dialog-heading"><span className="eyebrow">FILE DETAILS</span><button className="icon-button" aria-label="Close file details" onClick={onClose}><Icon name="close" /></button></div><h2 id="detail-heading"><SearchHighlight text={file.name} query={query} /></h2><Status status={file.status} /><dl className="detail-list"><div><dt>File type</dt><dd>{file.type}</dd></div><div><dt>Size</dt><dd className="mono">{formatSize(file.size)}</dd></div><div><dt>{(file.cloud && !file.verified) || ['uploading', 'incomplete'].includes(file.status) ? 'Session created' : 'Uploaded'}</dt><dd className="mono">{new Date(file.uploadedAt).toLocaleDateString('en-GB')} {formatTime(file.uploadedAt)}</dd></div><div><dt>Attempts</dt><dd className="mono">{file.attempts}</dd></div><div><dt>Source</dt><dd>{file.cloud ? 'Cloud upload' : file.demo ? 'Demo file' : 'Local upload'}</dd></div><div><dt>Tags</dt><dd>{file.tags.map(t => <Tag key={t}><SearchHighlight text={t} query={query} /></Tag>)}</dd></div></dl>{file.hasPreview && <section aria-label="Image preview">
     {!loaded ? <p className="caption" role="status">Loading thumbnail…</p>
       : loaded.failed || imageFailed ? <p className="caption" role="status">Thumbnail unavailable.</p>
       : <img src={file.previewUrl} alt={`Thumbnail of ${file.name}`} referrerPolicy="no-referrer"
@@ -84,7 +99,7 @@ export function FileDetails({ file: summary, onClose, onRetry, loadPreview, down
           onError={() => setImageFailed(true)} />}
     {file.metadata?.width && <p className="caption">{file.metadata.width} × {file.metadata.height} pixels</p>}
   </section>}
-  {file.duplicate && <p className="caption">Identical content already exists in your account.</p>}{file.note && <p className="caption">{file.note}</p>}<h3 className="section-label">Text preview</h3><div className="text-preview">{loadPreview && !loaded ? 'Loading file details…' : loaded?.failed ? 'File details could not be loaded.' : file.status !== 'done' ? 'Text preview is available after processing.' : file.text || 'No text preview is available for this file. File name, type, and tags remain searchable.'}</div>{file.error && <p className="error-message">{file.error}</p>}{download?.error && <p role="alert" className="error-message">{download.error}</p>}<div className="dialog-actions">{downloadFile && file.status === 'done' && (download?.url
+  {file.duplicate && <p className="caption">Identical content already exists in your account.</p>}{file.note && <p className="caption">{file.note}</p>}<h3 className="section-label">Text preview</h3><div className="text-preview" ref={preview}>{loadPreview && !loaded ? 'Loading file details…' : loaded?.failed ? 'File details could not be loaded.' : file.status !== 'done' ? 'Text preview is available after processing.' : file.text ? <SearchHighlight text={file.text} query={query} /> : 'No text preview is available for this file. File name, type, and tags remain searchable.'}</div>{file.error && <p className="error-message">{file.error}</p>}{download?.error && <p role="alert" className="error-message">{download.error}</p>}<div className="dialog-actions">{downloadFile && file.status === 'done' && (download?.url
     ? <a className="button" href={download.url} referrerPolicy="no-referrer">Save original</a>
     : <button className="button" disabled={download?.pending} onClick={prepareDownload}>Get original</button>)}{file.status === 'failed' && onRetry && <button className="button button-primary" onClick={() => onRetry(file.id)}>Retry file</button>}<button className="button" onClick={onClose}>Close</button></div></dialog>;
 }

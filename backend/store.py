@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 from uuid import uuid4
 
@@ -179,8 +180,15 @@ class FileStore:
         column = sql.Identifier(columns[sort])
         conditions = ["owner_id = %s", "status = 'done'"]
         params = [owner]
+        if query:
+            text_match = "rootbox_file_search(name, detected_type, tags, extracted_text) @@ websearch_to_tsquery('pg_catalog.simple', %s)"
+            params.append(query)
+            if not re.search(r'(^|\s)-[^\s]|"|(\s|^)or(\s|$)', query, re.IGNORECASE):
+                text_match = f"""({text_match} OR strpos(lower(concat_ws(' ', name, detected_type,
+                    array_to_string(tags, ' '), extracted_text)), lower(%s)) > 0)"""
+                params.append(query)
+            conditions.append(text_match)
         for expression, value in (
-            ("rootbox_file_search(name, detected_type, tags, extracted_text) @@ websearch_to_tsquery('pg_catalog.simple', %s)", query),
             ("detected_type = %s", kind),
             ("tags @> ARRAY[%s]::text[]", tag),
         ):
@@ -204,11 +212,20 @@ class FileStore:
                 sql.SQL("""SELECT f.id, f.name, f.size, f.created_at, f.uploaded_at, f.status,
                     f.detected_type, f.tags, f.preview_key, f.processing_note, f.processing_error,
                     f.attempts, f.extracted_metadata, ''::text AS extracted_text,
+                    CASE WHEN hit.pos > 0 THEN
+                        CASE WHEN hit.pos > 56 THEN '…' ELSE '' END ||
+                        substr(f.extracted_text, greatest(hit.pos - 55, 1),
+                               least(hit.pos - 1, 55) + hit.width + 75) ||
+                        CASE WHEN hit.pos + hit.width + 75 <= char_length(f.extracted_text) THEN '…' ELSE '' END
+                    END AS search_excerpt,
                     f.content_sha256 IS NOT NULL AND f.object_key <> b.object_key AS duplicate
                     FROM (SELECT * FROM files WHERE {} ORDER BY {} {}, id {} LIMIT %s) f
                     LEFT JOIN content_blobs b ON b.owner_id = f.owner_id AND b.sha256 = f.content_sha256
+                    CROSS JOIN (SELECT nullif(%s::text, '') AS needle) search
+                    CROSS JOIN LATERAL (SELECT strpos(lower(f.extracted_text), lower(search.needle)) AS pos,
+                                               char_length(search.needle) AS width) hit
                     ORDER BY f.{} {}, f.id {}""").format(where, column, order, order, column, order, order),
-                [*params, limit],
+                [*params, limit, query],
             ).fetchall()
 
     def library_facets(self, owner):

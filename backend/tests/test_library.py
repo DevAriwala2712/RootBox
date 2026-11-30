@@ -30,6 +30,7 @@ def test_full_text_pagination_and_deduplication_against_postgresql():
     first = processed(owner, "a.docx", "quarterly procurement", "a" * 64)
     second = processed(owner, "b.docx", "quarterly procurement", "a" * 64)
     processed(owner, "c.docx", "quarterly operations", "b" * 64)
+    sleeper = processed(owner, "sample.txt", "Intro. " * 30 + "The cat is a lovely sleeper. " + "More. " * 30, "c" * 64)
     outsider = processed(another, "outside.docx", "quarterly procurement", "a" * 64)
     api = TestClient(create_app(store, None, StaticToken(owner, owner)))
     headers = {"Authorization": f"Bearer {owner}"}
@@ -41,13 +42,19 @@ def test_full_text_pagination_and_deduplication_against_postgresql():
     assert not one["files"][0]["duplicate"]
     assert two["files"][0]["duplicate"]
     assert two["nextCursor"] is None
-    assert one["total"] == 3
+    assert one["total"] == 4
     assert "finance" in one["tags"]
     assert api.get(f"/v1/files/{outsider}", headers=headers).status_code == 404
     assert store.get(another, outsider)["duplicate"] is False
     with store.connect() as conn:
         blob = conn.execute("SELECT count(*) AS total FROM content_blobs WHERE owner_id = %s", (owner,)).fetchone()
-    assert blob["total"] == 2
+    assert blob["total"] == 3
+    partial = api.get("/v1/library", params={**params, "q": "SLEEP"}, headers=headers).json()["files"]
+    assert [file["id"] for file in partial] == [str(sleeper)]
+    assert "lovely sleeper" in partial[0]["searchExcerpt"]
+    assert len(partial[0]["searchExcerpt"]) < 160
+    assert partial[0]["text"] == ""
+    assert not api.get("/v1/library", params={**params, "q": "%"}, headers=headers).json()["files"]
 
 
 def test_retry_is_durable_and_metrics_report_real_postgresql_state():

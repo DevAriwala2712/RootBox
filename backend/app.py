@@ -35,6 +35,7 @@ def present(row):
         "id": str(row["id"]), "name": row["name"], "size": row["size"],
         "status": row["status"], "type": row["detected_type"],
         "tags": row["tags"], "text": row["extracted_text"],
+        **({"searchExcerpt": row["search_excerpt"]} if row.get("search_excerpt") else {}),
         "note": row["processing_note"], "error": row["processing_error"],
         "attempts": row["attempts"], "metadata": row["extracted_metadata"],
         "hasPreview": bool(row["preview_key"]), "duplicate": bool(row.get("duplicate")),

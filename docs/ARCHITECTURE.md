@@ -110,7 +110,7 @@ An upload may enter processing before the browser confirms it. The worker verifi
 | `GET /v1/library` | Full-text search over file name, type, tags and extracted text, with filters and cursor pagination. |
 | `GET /v1/pipeline/metrics` | Owner-scoped queue and completion metrics with the recent cluster worker count. |
 
-PostgreSQL uses a GIN-backed search expression. Download and preview URLs are issued only after an owner check. Separate API, worker and execution roles restrict which components can read, write, delete, receive messages or retrieve secrets.
+PostgreSQL uses a GIN-backed full-text search expression. Ordinary queries can also match case-insensitive substrings, such as `sleep` in `sleeper`. Results show a short highlighted excerpt when the query appears in extracted text. The original search expression remains available for quoted phrases, OR, and exclusions. Download and preview URLs are issued only after an owner check. Separate API, worker and execution roles restrict which components can read, write, delete, receive messages or retrieve secrets.
 
 ## Recovery, reclamation and observability
 
