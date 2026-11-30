@@ -34,6 +34,8 @@ npm run build
 
 Managed sign-in uses the HTTPS frontend root for its callback and logout. The pool accepts administrator-created users. Provision an evaluation account securely and keep its credentials outside the repository. For the API smoke test, supply a Cognito access token as `ROOTBOX_SMOKE_TOKEN` and run `scripts/check_live_pipeline.py` against the HTTPS API origin.
 
+To enable the organizer preview for one trusted account, set `organizer_preview_owner` to the Cognito issuer followed by a colon and that account's subject ID. Terraform passes the value as `ROOTBOX_ORGANIZER_PREVIEW_OWNER` to the API. An empty value disables hosted preview access. Use trusted files for this preview and require malware scanning before broader access.
+
 ## Experiments
 
 Generate the graphics-heavy PDF corpus with `scripts/generate_scaling_corpus.py DIRECTORY 300` using ReportLab. Use the same file bytes and client count for each condition, with equivalent starting database and queue conditions. Provide a private file containing an evaluation access token. The hosted wrapper configures the scaling target, verifies an empty queue and one task, and records ECS/SQS observations independently from the API measurements.

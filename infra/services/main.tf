@@ -24,6 +24,10 @@ variable "queue_url" { type = string }
 variable "cognito_issuer" { type = string }
 variable "cognito_client_id" { type = string }
 variable "frontend_origin" { type = string }
+variable "organizer_preview_owner" {
+  type    = string
+  default = ""
+}
 variable "assign_public_ip" {
   type    = bool
   default = false
@@ -56,9 +60,10 @@ locals {
       ]
       ports = [{ containerPort = 8000 }]
       environment = merge(local.common_environment, {
-        ROOTBOX_COGNITO_ISSUER    = var.cognito_issuer
-        ROOTBOX_COGNITO_CLIENT_ID = var.cognito_client_id
-        ROOTBOX_CORS_ORIGINS      = var.frontend_origin
+        ROOTBOX_COGNITO_ISSUER          = var.cognito_issuer
+        ROOTBOX_COGNITO_CLIENT_ID       = var.cognito_client_id
+        ROOTBOX_CORS_ORIGINS            = var.frontend_origin
+        ROOTBOX_ORGANIZER_PREVIEW_OWNER = var.organizer_preview_owner
       })
     }
     worker = {

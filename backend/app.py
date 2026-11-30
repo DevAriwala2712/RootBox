@@ -46,7 +46,7 @@ def present(row):
     }
 
 
-def create_app(store, objects, verify_token, origins=(), *, organizer_enabled=False):
+def create_app(store, objects, verify_token, origins=(), *, organizer_enabled=False, organizer_preview_owner=None):
     app = FastAPI(title="Rootbox API")
     app.add_middleware(
         CORSMiddleware, allow_origins=list(origins),
@@ -58,6 +58,11 @@ def create_app(store, objects, verify_token, origins=(), *, organizer_enabled=Fa
         if credentials is None:
             raise unauthorized()
         return verify_token(credentials.credentials)
+
+    def can_organize(user):
+        if organizer_preview_owner:
+            return user == organizer_preview_owner
+        return organizer_enabled
 
     async def unavailable(_request: Request, exc: Exception):
         logger.warning("Rootbox dependency failed: %s", type(exc).__name__)
@@ -168,12 +173,12 @@ def create_app(store, objects, verify_token, origins=(), *, organizer_enabled=Fa
         next_cursor = str(rows[limit - 1]["id"]) if len(rows) > limit else None
         return {
             "files": [present(row) for row in rows[:limit]], "nextCursor": next_cursor,
-            **({"features": {"organizer": True}} if organizer_enabled else {}),
+            **({"features": {"organizer": True}} if can_organize(user) else {}),
         }
 
     @app.get("/v1/batches/{batch_id}/organizer")
     def batch_organizer(batch_id: UUID, user: str = Depends(owner)):
-        rows = store.organizer_batch(user, batch_id) if organizer_enabled else None
+        rows = store.organizer_batch(user, batch_id) if can_organize(user) else None
         if rows is None:
             raise HTTPException(404, "Batch not found.")
         files = []
@@ -210,5 +215,6 @@ def app_from_env():
         FileStore(os.environ["ROOTBOX_DATABASE_URL"]),
         ObjectStore(client, os.environ["ROOTBOX_BUCKET"]), verify,
         [origin.strip() for origin in origins.split(",") if origin.strip()],
-        organizer_enabled=os.getenv("ROOTBOX_ENABLE_ORGANIZER") == "1",
+        organizer_enabled=not issuer and os.getenv("ROOTBOX_ENABLE_ORGANIZER") == "1",
+        organizer_preview_owner=os.getenv("ROOTBOX_ORGANIZER_PREVIEW_OWNER"),
     )

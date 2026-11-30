@@ -50,3 +50,23 @@ def test_batch_organizer_shows_status_and_suggestions_for_the_owner(service):
     second = client.get("/v1/files", headers=headers, params={"cursor": listing["nextCursor"]}).json()
     assert listing["features"]["organizer"] is True
     assert listing["files"][0]["batchId"] == second["files"][0]["batchId"] == batch["batchId"]
+
+
+def test_hosted_preview_is_only_advertised_to_the_configured_owner(service):
+    _, headers, s3, store, owner = service
+    objects = ObjectStore(s3, "rootbox-tests")
+    allowed = TestClient(create_app(store, objects, StaticToken(owner, owner), organizer_preview_owner=owner))
+    excluded = TestClient(create_app(store, objects, StaticToken(owner, "other-owner"), organizer_preview_owner=owner))
+
+    for client in [allowed, excluded]:
+        batch = client.post("/v1/uploads", headers=headers, json={
+            "files": [{"name": "receipt.txt", "size": 1}],
+        }).json()
+        organizer = client.get(f"/v1/batches/{batch['batchId']}/organizer", headers=headers)
+        listing = client.get("/v1/files", headers=headers).json()
+        if client is allowed:
+            assert organizer.status_code == 200
+            assert listing["features"]["organizer"] is True
+        else:
+            assert organizer.status_code == 404
+            assert "features" not in listing
