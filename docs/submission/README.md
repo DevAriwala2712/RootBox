@@ -1,10 +1,12 @@
 # UCS531 evaluation submission
 
+[Open the hosted workspace](https://main.d2itl3lzg3o04b.amplifyapp.com/) with a provisioned Rootbox account, or watch the [recorded walkthrough](03-Hosted-demo.mp4?raw=true).
+
 | Deliverable | File |
 | --- | --- |
 | Project proposal | [Problem statement and objectives](01-Project-proposal.pdf) |
 | Architecture diagram | [Diagram](02-System-architecture.pdf) and [detailed architecture](../ARCHITECTURE.md) |
-| Cloud demonstration | [Deployment walkthrough](03-Cloud-deployment-demo.pdf) and [hosted screen recording](03-Hosted-demo.mp4) |
+| Cloud demonstration | [Deployment walkthrough](03-Cloud-deployment-demo.pdf) and [hosted screen recording](03-Hosted-demo.mp4?raw=true) |
 | Working implementation | [Five-page report](05-Project-report.pdf) |
 | Presentation | [Editable PowerPoint](06-Evaluation-presentation.pptx) and [PDF](06-Evaluation-presentation.pdf) |
 | Source and deployment | [Repository walkthrough](../../README.md) and [hosted setup guide](../HOSTED_DEPLOYMENT.md) |

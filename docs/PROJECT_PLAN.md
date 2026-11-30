@@ -1,4 +1,6 @@
-# Rootbox Semester Project Plan
+# Original Rootbox semester plan
+
+This document records the initial semester scope and proposed architecture. See the [current architecture](ARCHITECTURE.md), [deployment guide](HOSTED_DEPLOYMENT.md), and [evaluation evidence](submission/README.md) for the delivered system. The [product roadmap](ROADMAP.md) covers additional development.
 
 **Goal:** Turn the existing frontend into a deployed, persistent file ingestion system and demonstrate burst absorption, elasticity, and recovery with measured results.
 
@@ -6,7 +8,7 @@
 
 **Confirmed decisions:** Complete semester scope with a flexible deadline; PostgreSQL for metadata and full-text search; no NoSQL requirement. Keep React + Vite and the existing visual design. AWS is the proposed cloud platform, following the original brief. The original proposal's August–November schedule is replaced by the milestones below.
 
-## Current state and scope
+## Starting point and scope
 
 The frontend has Upload, Results, Dashboard, Terms, and Privacy views; a timer-driven mock; filters; file details; retries; and twelve passing behavior tests. It has no server, durable file storage, authentication, real workers, or AWS infrastructure. Browser file selection and mobile layout still need manual validation.
 
@@ -122,4 +124,4 @@ Agree on API and event schemas together before splitting work. Merge and run an 
 
 The project is ready when real uploads and results survive reloads, supported document contents are searchable, permissions isolate workspaces, retry/recovery survives duplicate messages and worker termination, AWS workers visibly scale on measured backlog, and the fixed-worker comparison can be reproduced from committed scripts. All required tests and the frontend build must pass, and the report and demonstration must use real measurements.
 
-The next implementation step is milestone 1: backend schemas, migrations, authenticated upload sessions, and one persisted S3 upload visible through the existing frontend. No cloud resources are provisioned as part of this plan.
+The original implementation started with milestone 1, covering backend schemas, migrations, authenticated upload sessions, and a persisted S3 upload visible through the frontend.

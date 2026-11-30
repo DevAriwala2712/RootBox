@@ -1,10 +1,10 @@
 # Rootbox
 
-**Upload in bulk. Find files by what they contain.**
+Rootbox is a cloud workspace for bulk file uploads, background classification, and full-text search. Team Rootbox built it for UCS531 Cloud Computing at Thapar Institute.
 
-Rootbox is a cloud file-ingestion workspace. It accepts mixed batches, classifies files in the background, and makes extracted text and tags searchable. Built by Team Rootbox for UCS531 Cloud Computing at Thapar Institute.
+**[Open the deployed workspace](https://main.d2itl3lzg3o04b.amplifyapp.com/)** · [Recorded demo](docs/submission/03-Hosted-demo.mp4?raw=true) · [Architecture](docs/ARCHITECTURE.md) · [Project report](docs/submission/05-Project-report.pdf) · [Roadmap](docs/ROADMAP.md)
 
-[Live workspace](https://main.d2itl3lzg3o04b.amplifyapp.com/) · [Recorded demo](docs/submission/03-Hosted-demo.mp4?raw=true) · [System architecture](docs/ARCHITECTURE.md) · [Project report](docs/submission/05-Project-report.pdf)
+The deployed workspace requires a provisioned Rootbox account. The recording is available without signing in.
 
 ![Rootbox hosted upload screen showing four files marked Done and 100% verified upload progress](docs/submission/evidence/hosted-upload.jpg)
 
@@ -31,7 +31,9 @@ The dashboard reports queue depth, workers reporting, throughput, and average wa
 
 ![Rootbox dashboard showing an empty queue, one reporting worker, three files per minute, and 2.7 seconds average wait](docs/submission/evidence/hosted-dashboard.jpg)
 
-Sign in with a provisioned Cognito account to try the hosted app. The [recorded walkthrough](docs/submission/03-Hosted-demo.mp4?raw=true) shows upload, full-text search, file details, and the dashboard without requiring an account.
+### Preview batch organization
+
+The repository includes a limited preview that suggests folders from keywords and explains each suggestion. Try it with [trusted files in a local workspace](docs/LIVE_SETUP.md#try-the-batch-organizer-with-trusted-files). Editable folders, ZIP export, the missing-file checklist, signed-in collection links, and optional Gemini sorting are on the [product roadmap](docs/ROADMAP.md).
 
 ## How it works
 
@@ -76,7 +78,7 @@ The baseline used live S3 and SQS with the API, worker, and PostgreSQL running o
 
 </details>
 
-## Project files
+## Submission and documentation
 
 | Deliverable | Open |
 | --- | --- |
@@ -84,6 +86,7 @@ The baseline used live S3 and SQS with the API, worker, and PostgreSQL running o
 | System diagram | [Architecture PDF](docs/submission/02-System-architecture.pdf) |
 | Cloud demonstration | [Walkthrough notes](docs/submission/03-Cloud-deployment-demo.pdf) · [Screen recording](docs/submission/03-Hosted-demo.mp4?raw=true) |
 | Report and presentation | [Five-page report](docs/submission/05-Project-report.pdf) · [Presentation PDF](docs/submission/06-Evaluation-presentation.pdf) · [Editable PowerPoint](docs/submission/06-Evaluation-presentation.pptx) |
+| Development plans | [Product roadmap](docs/ROADMAP.md) · [Original semester plan](docs/PROJECT_PLAN.md) |
 
 ## Run Rootbox
 

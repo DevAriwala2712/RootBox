@@ -109,8 +109,11 @@ An upload may enter processing before the browser confirms it. The worker verifi
 | `POST /v1/files/{id}/retry` | Queues an eligible failed file for retry through PostgreSQL and SQS. |
 | `GET /v1/library` | Full-text search over file name, type, tags and extracted text, with filters and cursor pagination. |
 | `GET /v1/pipeline/metrics` | Owner-scoped queue and completion metrics with the recent cluster worker count. |
+| `GET /v1/batches/{batch_id}/organizer` | In preview mode, returns processing status and keyword-based folder suggestions for the authenticated owner's batch. |
 
 PostgreSQL uses a GIN-backed full-text search expression. For an ordinary query, each keyword can match a case-insensitive substring, such as `sleep` in `sleeper`. Keywords can appear in any order or across different searchable fields. Results show a short excerpt around a matching keyword in the extracted text. The original search expression remains available for quoted phrases, OR, and exclusions. Download and preview URLs are issued only after an owner check. Separate API, worker and execution roles restrict which components can read, write, delete, receive messages or retrieve secrets.
+
+The organizer preview reads existing batch records and extracted text. It is read-only, and hosted access can be limited to one designated account. See the [roadmap](ROADMAP.md) for review, exports, and collection permissions.
 
 ## Recovery, reclamation and observability
 
