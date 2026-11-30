@@ -10,3 +10,10 @@ test('treats punctuation literally and ignores a blank query', () => {
   assert.deepEqual(splitSearchHighlights('A C++ example. C is separate.', 'C++'), ['A ', 'C++', ' example. C is separate.']);
   assert.deepEqual(splitSearchHighlights('A sleeper.', '   '), ['A sleeper.']);
 });
+
+test('highlights multiple matching keywords regardless of query order', () => {
+  for (const query of ['cat sleep', 'sleep CAT']) {
+    assert.deepEqual(splitSearchHighlights('The cat is a lovely sleeper.', query),
+      ['The ', 'cat', ' is a lovely ', 'sleep', 'er.']);
+  }
+});

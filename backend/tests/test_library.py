@@ -55,6 +55,15 @@ def test_full_text_pagination_and_deduplication_against_postgresql():
     assert len(partial[0]["searchExcerpt"]) < 160
     assert partial[0]["text"] == ""
     assert not api.get("/v1/library", params={**params, "q": "%"}, headers=headers).json()["files"]
+    for query in ("cat sleep", "sleep CAT", "sample sleep", "eep cat"):
+        matches = api.get("/v1/library", params={**params, "q": query}, headers=headers).json()["files"]
+        assert [file["id"] for file in matches] == [str(sleeper)]
+        assert "lovely sleeper" in matches[0]["searchExcerpt"]
+    for query in ("cat unknown", '"cat sleep"', "-cat sleeper", "-"):
+        assert not api.get("/v1/library", params={**params, "q": query}, headers=headers).json()["files"]
+    quoted = api.get("/v1/library", params={**params, "q": '"lovely sleeper"'}, headers=headers).json()["files"]
+    assert len(quoted) == 1 and "lovely sleeper" in quoted[0]["searchExcerpt"]
+
 
 
 def test_retry_is_durable_and_metrics_report_real_postgresql_state():

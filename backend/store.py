@@ -180,13 +180,20 @@ class FileStore:
         column = sql.Identifier(columns[sort])
         conditions = ["owner_id = %s", "status = 'done'"]
         params = [owner]
+        excerpt_terms = []
         if query:
+            terms = re.findall(r'-?"[^"]*"|\S+', query)
+            excerpt_terms = [term.strip('"') for term in terms
+                             if not term.startswith("-") and term.lower() != "or" and term.strip('"')]
             text_match = "rootbox_file_search(name, detected_type, tags, extracted_text) @@ websearch_to_tsquery('pg_catalog.simple', %s)"
             params.append(query)
-            if not re.search(r'(^|\s)-[^\s]|"|(\s|^)or(\s|$)', query, re.IGNORECASE):
-                text_match = f"""({text_match} OR strpos(lower(concat_ws(' ', name, detected_type,
-                    array_to_string(tags, ' '), extracted_text)), lower(%s)) > 0)"""
-                params.append(query)
+            if excerpt_terms and not re.search(r'(^|\s)-[^\s]|"|(\s|^)or(\s|$)', query, re.IGNORECASE):
+                text_match = f"""({text_match} OR NOT EXISTS (
+                    SELECT 1 FROM unnest(%s::text[]) AS keyword(term)
+                    WHERE strpos(lower(concat_ws(' ', name, detected_type,
+                        array_to_string(tags, ' '), extracted_text)), lower(keyword.term)) = 0
+                ))"""
+                params.append(excerpt_terms)
             conditions.append(text_match)
         for expression, value in (
             ("detected_type = %s", kind),
@@ -221,11 +228,16 @@ class FileStore:
                     f.content_sha256 IS NOT NULL AND f.object_key <> b.object_key AS duplicate
                     FROM (SELECT * FROM files WHERE {} ORDER BY {} {}, id {} LIMIT %s) f
                     LEFT JOIN content_blobs b ON b.owner_id = f.owner_id AND b.sha256 = f.content_sha256
-                    CROSS JOIN (SELECT nullif(%s::text, '') AS needle) search
-                    CROSS JOIN LATERAL (SELECT strpos(lower(f.extracted_text), lower(search.needle)) AS pos,
-                                               char_length(search.needle) AS width) hit
+                    LEFT JOIN LATERAL (
+                        SELECT strpos(lower(f.extracted_text), lower(keyword.term)) AS pos,
+                               char_length(keyword.term) AS width
+                        FROM unnest(%s::text[]) AS keyword(term)
+                        WHERE strpos(lower(f.extracted_text), lower(keyword.term)) > 0
+                        ORDER BY pos, width DESC
+                        LIMIT 1
+                    ) hit ON true
                     ORDER BY f.{} {}, f.id {}""").format(where, column, order, order, column, order, order),
-                [*params, limit, query],
+                [*params, limit, excerpt_terms],
             ).fetchall()
 
     def library_facets(self, owner):
