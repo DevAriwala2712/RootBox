@@ -4,12 +4,22 @@
 | --- | --- |
 | Project proposal | [Problem statement and objectives](01-Project-proposal.pdf) |
 | Architecture diagram | [Diagram](02-System-architecture.pdf) and [detailed architecture](../ARCHITECTURE.md) |
-| Cloud demonstration | [Deployment walkthrough](03-Cloud-deployment-demo.pdf) and [hosted screen recording](03-Hosted-demo.mp4) |
+| Cloud demonstration | [Organizer recording](03-Organizer-live.mp4?raw=true) · [Current demo steps](../../README.md#try-the-hosted-organizer) · [Deployment walkthrough](03-Cloud-deployment-demo.pdf) · [Historical ingestion recording](03-Hosted-demo.mp4) |
 | Working implementation | [Five-page report](05-Project-report.pdf) |
-| Presentation | [Editable PowerPoint](06-Evaluation-presentation.pptx) and [PDF](06-Evaluation-presentation.pdf) |
+| Historical presentation | [Editable PowerPoint](06-Evaluation-presentation.pptx) and [PDF](06-Evaluation-presentation.pdf) |
 | Source and deployment | [Repository walkthrough](../../README.md) and [hosted setup guide](../HOSTED_DEPLOYMENT.md) |
 
-## Measured results
+## Hosted Organizer release
+
+The trusted Cognito account opens **Organizer** from the hosted workspace sidebar. A reviewer can inspect a batch in a side-by-side, IDE-style viewer, confirm a rename, save eligible UTF-8 text as a new revision, and delete or restore a file. The batch review preserves destination folders, ZIP selections, and files that the reviewer manually assigns to checklist items.
+
+When the reviewer requests a ZIP, the API snapshots the saved selections and paths. A worker builds the archive in the background and writes it to private S3. Organizer reports **Queued**, **Building**, **Ready**, or **Failed**. The owner requests a short-lived signed download while the export is available. [Demo steps](../../README.md#try-the-hosted-organizer) · [Architecture](../ARCHITECTURE.md#organizer-review-and-zip-export)
+
+![Hosted Rootbox Organizer reviewing a synthetic submission batch](evidence/organizer-live.jpg)
+
+The recorded walkthrough captures an earlier hosted ingestion release and shows upload, search, file details, and dashboard metrics. [Historical ingestion recording](03-Hosted-demo.mp4)
+
+## Historical measured results
 
 - The local fixed-worker baseline used the live S3 and SQS services. It processed 300 files with an average batch throughput of about 172 files per minute, a 104.65-second processing span, and p95 queue wait of 95.57 seconds. [Raw baseline](evidence/fixed-local-300.json)
 - In the separate hosted workload, 300 distinct Cognito users uploaded successfully. Clients verified 13 files end to end during the run, with 178 confirmation failures and 109 status polling failures. CloudWatch logs matched all 300 completed jobs by file ID. [Client run](evidence/concurrent-hosted.json) · [Worker reconciliation](evidence/concurrent-worker-reconciliation.json)

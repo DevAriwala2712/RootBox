@@ -1,6 +1,6 @@
 # Rootbox hosted deployment
 
-The Terraform configuration in `infra/hosted` creates a dedicated deployment in AWS Mumbai. Amplify Hosting publishes the React bundle. API Gateway terminates HTTPS and reaches the internal load balancer over a VPC link. The API and workers run as separate ECS Fargate services and connect over TLS to private RDS PostgreSQL. S3 events feed SQS, and Cognito issues access tokens to the browser using authorization code with PKCE. The cluster publishes Container Insights metrics for worker scaling.
+The Terraform configuration in `infra/hosted` creates a dedicated deployment in AWS Mumbai. Amplify Hosting publishes the React bundle. API Gateway terminates HTTPS and reaches the internal load balancer over a VPC link. The API and workers run as separate ECS Fargate services and connect over TLS to private RDS PostgreSQL. S3 raw-object events feed SQS, while workers claim ZIP export jobs from PostgreSQL. Cognito issues access tokens to the browser using authorization code with PKCE. The cluster publishes Container Insights metrics for worker scaling.
 
 The deployment expects a default VPC with two default subnets in separate Availability Zones. Fargate tasks use public IPv4 for outbound HTTPS to AWS services, with inbound traffic limited to the internal load balancer security group. The database has no public address. Benchmark with a dedicated deployment, corpus, and synthetic accounts.
 
@@ -21,6 +21,8 @@ terraform -chdir=infra/hosted plan
 terraform -chdir=infra/hosted apply
 ```
 
+The API task applies database migrations before starting. Wait for the API and worker services to stabilize and for the API health check to pass before exercising the frontend.
+
 ## Publish the frontend and test
 
 Read the Amplify app, API URL, Cognito domain, and browser client ID from the Terraform outputs. Build with the three environment variables and manually deploy a ZIP containing the contents of `dist/` to the Amplify `main` branch.
@@ -34,7 +36,21 @@ npm run build
 
 Managed sign-in uses the HTTPS frontend root for its callback and logout. The pool accepts administrator-created users. Provision an evaluation account securely and keep its credentials outside the repository. For the API smoke test, supply a Cognito access token as `ROOTBOX_SMOKE_TOKEN` and run `scripts/check_live_pipeline.py` against the HTTPS API origin.
 
-To enable the organizer preview for one trusted account, set `organizer_preview_owner` to the Cognito issuer followed by a colon and that account's subject ID. Terraform passes the value as `ROOTBOX_ORGANIZER_PREVIEW_OWNER` to the API. An empty value disables hosted preview access. Use trusted files for this preview and require malware scanning before broader access.
+```sh
+python scripts/check_live_pipeline.py --api "$ROOTBOX_API_URL"
+```
+
+## Trusted Organizer preview
+
+Set `organizer_preview_owner` to the Cognito issuer followed by a colon and the trusted demo account’s subject ID. Terraform passes the value as `ROOTBOX_ORGANIZER_PREVIEW_OWNER` to the API. An empty value disables hosted Organizer access. The API grants the Organizer capability only to that account and still checks ownership on each batch, file, and export request. The browser uses the capability to show **Organizer** in the sidebar. Use synthetic or otherwise trusted files for this single-account preview.
+
+Run the demo through the browser with the trusted account. Open a processed batch from **Organizer**, inspect a file, try a confirmed change, save the folder, inclusion, and checklist choices, and reload the batch to verify persistence. Select **Build ZIP**, wait for **Ready**, download it, and inspect the archived paths. [Live workspace and demo steps](../README.md#try-the-hosted-organizer)
+
+## ZIP storage and expiry
+
+The Fargate worker builds each ZIP from the saved PostgreSQL snapshot and writes it under `exports/` in the private S3 bucket. Terraform grants the worker `s3:PutObject` and the API `s3:GetObject` on `exports/*`. For a separately configured local AWS setup, grant these permissions to the corresponding processes in addition to their ingestion permissions. S3 event filtering limits ingestion to `raw/` uploads.
+
+The API lists unexpired jobs and signs ready downloads after authenticating the owner. An export expires in the API 24 hours after it was requested and each signed GET is valid for two minutes. The `exports/` lifecycle rule expires the S3 objects after two days.
 
 ## Experiments
 
