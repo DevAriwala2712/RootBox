@@ -206,6 +206,10 @@ export function createCloudApi(baseUrl, { cognito, browser = window } = {}) {
     },
     async downloadFile(id) { return (await request('/v1/files/' + id + '/download')).url; },
     getMetrics() { return request('/v1/pipeline/metrics'); },
+    getOrganizerBatches() { return request('/v1/batches'); },
+    saveBatchReview(batchId, body) {
+      return request('/v1/batches/' + encodeURIComponent(batchId) + '/organizer/review', { method: 'PUT', body });
+    },
     getBatchOrganizer(batchId) { return request('/v1/batches/' + encodeURIComponent(batchId) + '/organizer'); },
     async retry(id) {
       const scope = generation;

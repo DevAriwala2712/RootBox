@@ -70,3 +70,39 @@ def test_hosted_preview_is_only_advertised_to_the_configured_owner(service):
         else:
             assert organizer.status_code == 404
             assert "features" not in listing
+
+
+def test_checklist_review_saves_assignments_and_tracks_export_inclusion(service):
+    _, headers, s3, store, owner = service
+    objects = ObjectStore(s3, "rootbox-tests")
+    client = TestClient(create_app(store, objects, StaticToken(owner, owner), organizer_enabled=True))
+    other = TestClient(create_app(store, objects, StaticToken(owner, "another-owner"), organizer_enabled=True))
+    worker = create_worker(s3, store)
+    payload = b"University project report"
+    batch = client.post("/v1/uploads", headers=headers, json={
+        "files": [{"name": "report.txt", "size": len(payload)}],
+    }).json()
+    file_id = batch["uploads"][0]["file"]["id"]
+    row = store.get(owner, file_id)
+    s3.put_object(Bucket=objects.bucket, Key=row["object_key"], Body=payload)
+    for _ in range(5):
+        if not worker.run_once(wait=0):
+            break
+
+    path = f"/v1/batches/{batch['batchId']}/organizer"
+    review = client.get(path, headers=headers).json()["review"]
+    review["files"][file_id] = {"folder": "Reports", "included": True}
+    review["checklist"] = [{"label": "Project report", "required": True, "keywords": ["report"], "fileId": file_id}]
+    save = client.put(path + "/review", headers=headers, json=review)
+    assert save.status_code == 200
+    assert client.put(path + "/review", headers=headers, json=review).status_code == 409
+    assert other.put(path + "/review", headers=headers, json=review).status_code == 404
+    current = client.get(path, headers=headers).json()
+    assert current["checklist"][0]["status"] == "Complete"
+    assert current["review"]["files"][file_id]["folder"] == "Reports"
+
+    current["review"]["files"][file_id]["included"] = False
+    assert client.put(path + "/review", headers=headers, json=current["review"]).status_code == 200
+    reopened = client.get(path, headers=headers).json()
+    assert reopened["checklist"][0]["status"] == "Needs review"
+    assert reopened["review"]["checklist"][0]["fileId"] == file_id

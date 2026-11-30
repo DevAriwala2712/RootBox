@@ -81,14 +81,56 @@ class FileStore:
 
     def organizer_batch(self, owner, batch_id):
         with self.connect() as conn:
-            rows = conn.execute(
-                """SELECT f.id, f.name, f.status, f.extracted_text
-                FROM upload_batches b LEFT JOIN files f ON f.batch_id = b.id AND f.owner_id = b.owner_id
-                WHERE b.id = %s AND b.owner_id = %s
-                ORDER BY f.created_at, f.id""",
-                (batch_id, owner),
+            return self.read_organizer(conn, owner, batch_id)
+
+    def read_organizer(self, conn, owner, batch_id, *, lock=False):
+        batch = conn.execute(
+            "SELECT organizer_review, organizer_revision FROM upload_batches WHERE id = %s AND owner_id = %s"
+            + (" FOR UPDATE" if lock else ""),
+            (batch_id, owner),
+        ).fetchone()
+        if batch is None:
+            return None
+        files = conn.execute(
+            """SELECT f.id, f.name, f.status, f.size, f.extracted_text, f.content_sha256,
+                      COALESCE(b.object_key, f.object_key) AS download_key
+               FROM files f LEFT JOIN content_blobs b ON b.owner_id = f.owner_id AND b.sha256 = f.content_sha256
+               WHERE f.batch_id = %s AND f.owner_id = %s ORDER BY f.created_at, f.id""",
+            (batch_id, owner),
+        ).fetchall()
+        return batch, files
+
+    def update_organizer(self, owner, batch_id, review):
+        with self.connect() as conn:
+            current = self.read_organizer(conn, owner, batch_id, lock=True)
+            if current is None:
+                return "missing", None
+            batch, rows = current
+            if batch["organizer_revision"] != review["revision"]:
+                return "conflict", None
+            known = {str(row["id"]) for row in rows}
+            assignments = {item["fileId"] for item in review["checklist"] if item["fileId"]}
+            if not (set(review["files"]) | assignments) <= known:
+                return "invalid", None
+            batch = conn.execute(
+                """UPDATE upload_batches SET organizer_review = %s, organizer_revision = organizer_revision + 1
+                WHERE id = %s AND owner_id = %s RETURNING organizer_review, organizer_revision""",
+                (Jsonb(review), batch_id, owner),
+            ).fetchone()
+            return "saved", (batch, rows)
+
+    def organizer_batches(self, owner):
+        with self.connect() as conn:
+            return conn.execute(
+                """SELECT b.id, b.created_at, COUNT(f.id) AS total,
+                          COUNT(*) FILTER (WHERE f.status = 'done') AS ready,
+                          (array_agg(f.name ORDER BY f.created_at, f.id))[1] AS first_file
+                FROM (SELECT id, created_at FROM upload_batches WHERE owner_id = %s
+                      ORDER BY created_at DESC, id DESC LIMIT 100) b
+                LEFT JOIN files f ON f.batch_id = b.id AND f.owner_id = %s
+                GROUP BY b.id, b.created_at ORDER BY b.created_at DESC, b.id DESC""",
+                (owner, owner),
             ).fetchall()
-        return [row for row in rows if row["id"] is not None] if rows else None
 
     def claim(self, key, size):
         attempt = uuid4()

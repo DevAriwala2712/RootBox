@@ -139,3 +139,40 @@ progress::-moz-progress-bar { background: var(--accent); }
 .organizer-table td:first-child { min-width: 150px; }
 .organizer-table td:first-child, .organizer-table td:last-child { white-space: normal; overflow-wrap: anywhere; }
 .organizer-table th:nth-child(3) { min-width: 112px; }
+
+.organizer-title { align-items: flex-end; }
+.organizer-title p { overflow-wrap: anywhere; }
+.organizer-title h1 { margin-top: 8px; }
+.organizer-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.organizer-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 24px; border-block: 1px solid var(--rule); padding: 12px 0; font-size: .82rem; }
+.organizer-summary > span:last-child { margin-left: auto; }
+.organizer-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(250px, 1fr); gap: 20px; align-items: start; margin-top: 16px; }
+.organizer-edit { min-width: 0; margin: 0; padding: 0; border: 0; }
+.organizer-section { margin-bottom: 22px; }
+.organizer-section-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.organizer-section h2, .organizer-preview h2 { font-size: 1rem; margin: 0; }
+.organizer-section-heading .caption { margin: 4px 0 0; }
+.organizer-table td, .organizer-checklist td { vertical-align: top; }
+.organizer-edit input:not([type=checkbox]), .organizer-edit select { border: 1px solid var(--rule); background: var(--bg); color: inherit; padding: 5px 7px; border-radius: 3px; max-width: 100%; font: inherit; }
+.organizer-edit input[type=checkbox] { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+.organizer-folder-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; font-size: .8rem; }
+.organizer-file-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 5px 0; font-size: .73rem; }
+.organizer-file-meta .status { min-width: auto; }
+.organizer-file-name > span:last-child { white-space: normal; overflow-wrap: anywhere; }
+.organizer-selected td { background: var(--surface, #efeeea); }
+.organizer-table td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; }
+.organizer-table td .caption, .organizer-checklist td .caption { margin: 5px 0 0; white-space: normal; }
+.organizer-checklist input:not([type=checkbox]), .organizer-checklist select { min-width: 90px; width: 100%; }
+.organizer-required, .organizer-include { display: flex; gap: 5px; align-items: center; font-size: .73rem; padding-top: 6px; }
+.organizer-candidates { display: grid; gap: 4px; justify-items: start; }
+.organizer-preview { position: sticky; top: 16px; min-width: 0; border: 1px solid var(--rule); padding: 14px; border-radius: 3px; }
+.organizer-preview-heading, .organizer-preview-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.organizer-preview h3 { font-size: .92rem; margin: 14px 0 8px; overflow-wrap: anywhere; }
+.organizer-preview-meta { font-size: .78rem; justify-content: flex-start; }
+.organizer-preview-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.organizer-preview-image { display: block; max-width: 100%; object-fit: contain; margin: 12px auto; }
+.organizer-source { max-height: min(55vh, 520px); }
+@media (max-width: 1000px) {
+  .organizer-layout { grid-template-columns: minmax(0, 1fr); }
+  .organizer-preview { position: static; grid-row: 1; }
+}

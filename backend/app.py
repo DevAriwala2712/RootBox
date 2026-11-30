@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from .auth import CognitoToken, StaticToken, unauthorized
 from .organizer import suggest_folder
+from .review import OrganizerReview, checklist_status
 from .storage import ObjectStore
 from .store import FileStore
 
@@ -50,7 +51,7 @@ def create_app(store, objects, verify_token, origins=(), *, organizer_enabled=Fa
     app = FastAPI(title="Rootbox API")
     app.add_middleware(
         CORSMiddleware, allow_origins=list(origins),
-        allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"],
+        allow_methods=["GET", "POST", "PUT"], allow_headers=["Authorization", "Content-Type"],
     )
     bearer = HTTPBearer(auto_error=False)
 
@@ -178,9 +179,16 @@ def create_app(store, objects, verify_token, origins=(), *, organizer_enabled=Fa
 
     @app.get("/v1/batches/{batch_id}/organizer")
     def batch_organizer(batch_id: UUID, user: str = Depends(owner)):
-        rows = store.organizer_batch(user, batch_id) if can_organize(user) else None
-        if rows is None:
+        current = store.organizer_batch(user, batch_id) if can_organize(user) else None
+        if current is None:
             raise HTTPException(404, "Batch not found.")
+        return present_organizer(batch_id, current)
+
+    def present_organizer(batch_id, current):
+        batch, rows = current
+        review = OrganizerReview.model_validate({
+            **batch["organizer_review"], "revision": batch["organizer_revision"],
+        }).model_dump(mode="json", by_alias=True)
         files = []
         for row in rows:
             folder = keyword = None
@@ -192,9 +200,32 @@ def create_app(store, objects, verify_token, origins=(), *, organizer_enabled=Fa
                 reason = "A suggestion will be available after processing."
             files.append({
                 "id": str(row["id"]), "name": row["name"], "status": row["status"],
+                "size": row["size"], "sha256": row["content_sha256"],
                 "folder": folder, "keyword": keyword, "reason": reason,
             })
-        return {"batchId": str(batch_id), "files": files}
+        return {"batchId": str(batch_id), "files": files, "review": review, "checklist": checklist_status(review, rows)}
+
+    @app.put("/v1/batches/{batch_id}/organizer/review")
+    def save_batch_review(batch_id: UUID, review: OrganizerReview, user: str = Depends(owner)):
+        if not can_organize(user):
+            raise HTTPException(404, "Batch not found.")
+        status, current = store.update_organizer(user, batch_id, review.model_dump(mode="json", by_alias=True))
+        if status == "missing":
+            raise HTTPException(404, "Batch not found.")
+        if status == "conflict":
+            raise HTTPException(409, "This review changed in another tab. Reload the batch and try again.")
+        if status == "invalid":
+            raise HTTPException(422, "All assigned files must belong to this batch.")
+        return present_organizer(batch_id, current)
+
+    @app.get("/v1/batches")
+    def list_batches(user: str = Depends(owner)):
+        if not can_organize(user):
+            raise HTTPException(404, "Organizer is unavailable for this account.")
+        return {"batches": [{
+            "id": str(row["id"]), "createdAt": row["created_at"].isoformat(),
+            "name": row["first_file"] or "Empty batch", "total": row["total"], "ready": row["ready"],
+        } for row in store.organizer_batches(user)]}
 
     return app
 
