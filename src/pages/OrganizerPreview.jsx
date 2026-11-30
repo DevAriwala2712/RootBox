@@ -20,7 +20,7 @@ export default function OrganizerPreview({ batchId, file, disabled, closeDisable
     );
     return () => { current = false; };
   }, [id, status]);
-  return <aside className="organizer-preview" aria-label="File preview" id="organizer-preview">
+  return <aside className={file ? "organizer-preview" : "organizer-preview organizer-preview-empty"} aria-label="File preview" id="organizer-preview">
     <div className="organizer-preview-heading">
       <h2>File preview</h2>
       {file && <button className="icon-button" aria-label="Close preview" disabled={closeDisabled} onClick={onClose}><Icon name="close" /></button>}

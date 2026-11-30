@@ -16,8 +16,8 @@ Sign in with the provisioned trusted Cognito account and use synthetic files for
 
 1. Upload a small mixed batch and wait for the files to finish processing. Open **Organizer** and select the batch.
 2. Select a file to inspect its metadata, thumbnail when available, and extracted text in the side-by-side, IDE-style viewer. Confirm a rename, edit a supported UTF-8 source to create a new revision, or confirm deletion and restore the file from **Removed files**. Text editing supports processed TXT, Markdown, CSV, and JSON files up to 100 KB.
-3. Choose destination folders and which files to include. Assign files to required checklist items and select **Save review**. An item is complete when its assigned file has processed successfully and is included in the ZIP.
-4. Select **Build ZIP**. Confirm if any required items are incomplete. Rootbox saves a snapshot of the selected processed files and paths, builds the ZIP in the background, and shows its status. Select **Download ZIP** when it is ready. Downloads use a short-lived signed link, and exports are available in the app for 24 hours from the request.
+3. In **Files**, search or filter the batch. Use **Select all** to select visible ready rows and move, include, or exclude them together. Open **Checklist**, assign files to items, and select **Save review**. An item is complete when its assigned file has processed successfully and is included in the ZIP.
+4. Open **ZIP export** and select **Build ZIP**. Confirm if any required items are incomplete. Rootbox saves a snapshot of the selected processed files and paths, builds the ZIP in the background, and shows its status. Select **Download ZIP** when it is ready. Downloads use a short-lived signed link, and exports are available in the app for 24 hours from the request.
 
 The [current Organizer recording](docs/submission/03-Organizer-live.mp4?raw=true) shows the right-hand preview, delete confirmation, and submission preset. The earlier hosted recording covers bulk upload, full-text search, file details, and the pipeline dashboard. [Watch the historical ingestion demo](docs/submission/03-Hosted-demo.mp4?raw=true)
 

@@ -5,12 +5,17 @@ import { formatSize } from '../api/model.js';
 const running = job => job.status === 'queued' || job.status === 'building';
 const labels = { queued: 'Queued', building: 'Building', ready: 'Ready', failed: 'Failed' };
 
-export default function OrganizerExports({ batchId, revision, included, bytes, missing, dirty }) {
+export default function OrganizerExports({ batchId, revision, included, bytes, missing, dirty, onEditFiles }) {
   const [jobs, setJobs] = useState([]);
   const [confirmation, setConfirmation] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [change, setChange] = useState(0);
+  const hasMissing = missing.length > 0;
+
+  useEffect(() => {
+    if (!hasMissing) setConfirmation(false);
+  }, [hasMissing]);
 
   useEffect(() => {
     let current = true;
@@ -71,13 +76,14 @@ export default function OrganizerExports({ batchId, revision, included, bytes, m
     <div className="organizer-section-heading">
       <div><h2 id="export-title">ZIP export</h2>
         <p className="caption">{included} {included === 1 ? 'file' : 'files'} · {formatSize(bytes)} selected</p></div>
-      <button className="button button-primary" disabled={!canBuild} onClick={() => missing.length ? setConfirmation(true) : start(false)}>
+      <button className="button button-primary" disabled={!canBuild} onClick={() => hasMissing ? setConfirmation(true) : start(false)}>
         {pending ? 'Queuing…' : 'Build ZIP'}
       </button>
     </div>
     {dirty && <p className="caption">Save the review before building a ZIP.</p>}
+    {!included && <button className="inline-button" onClick={onEditFiles}>Choose files to include</button>}
     {bytes > 100_000_000 && <p className="error-message">The selected files exceed the 100 MB limit.</p>}
-    {confirmation && <div className="organizer-confirmation">
+    {confirmation && hasMissing && <div className="organizer-confirmation">
       <p>Required items still need an included file: {missing.join(', ')}.</p>
       <div className="organizer-actions">
         <button className="button" onClick={() => setConfirmation(false)}>Cancel</button>

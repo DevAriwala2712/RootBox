@@ -136,9 +136,6 @@ progress::-moz-progress-bar { background: var(--accent); }
 }
 
 .batch-organizer-link { margin: 5px 0 0 26px; white-space: nowrap; }
-.organizer-table td:first-child { min-width: 150px; }
-.organizer-table td:first-child, .organizer-table td:last-child { white-space: normal; overflow-wrap: anywhere; }
-.organizer-table th:last-child { width: 60px; }
 
 .organizer-title { align-items: flex-end; }
 .organizer-title p { overflow-wrap: anywhere; }
@@ -160,7 +157,6 @@ progress::-moz-progress-bar { background: var(--accent); }
 .organizer-file-meta .status { min-width: auto; }
 .organizer-file-name > span:last-child { white-space: normal; overflow-wrap: anywhere; }
 .organizer-selected td { background: var(--accent-soft); }
-.organizer-table td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; }
 .organizer-table td .caption, .organizer-checklist td .caption { margin: 5px 0 0; white-space: normal; }
 .organizer-checklist input:not([type=checkbox]), .organizer-checklist select { min-width: 90px; width: 100%; }
 .organizer-required, .organizer-include { display: flex; gap: 5px; align-items: center; font-size: .73rem; padding-top: 6px; }
@@ -175,6 +171,7 @@ progress::-moz-progress-bar { background: var(--accent); }
 @media (max-width: 1000px) {
   .organizer-layout { grid-template-columns: minmax(0, 1fr); }
   .organizer-preview { position: static; grid-row: 1; }
+  .organizer-preview-empty { display: none; }
 }
 
 .organizer-confirmation { border: 1px solid var(--rule); padding: 10px 12px; margin-bottom: 12px; }
@@ -194,3 +191,66 @@ progress::-moz-progress-bar { background: var(--accent); }
 .confirm-action::backdrop { background: rgb(52 54 49 / 35%); }
 .confirm-action h2 { font-size: 1.14rem; margin-top: 0; }
 .confirm-action p { overflow-wrap: anywhere; }
+
+.organizer-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0 16px;
+  border-bottom: 1px solid var(--rule);
+}
+.organizer-tabs button {
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 1px solid transparent;
+  border-radius: 3px 3px 0 0;
+  color: var(--ink);
+  font-weight: 500;
+}
+.organizer-tabs button[aria-selected="true"] {
+  color: var(--accent-hover);
+  background: var(--accent-soft);
+  border-color: var(--rule);
+}
+.organizer-stage[hidden] { display: none; }
+.organizer-stage .organizer-layout { margin-top: 0; }
+.organizer-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, auto);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.organizer-filters label { display: grid; gap: 4px; font-size: .76rem; }
+.organizer-filters input, .organizer-filters select, .organizer-bulk select { min-height: 34px; min-width: 0; }
+.organizer-filters input { width: 100%; }
+.organizer-bulk {
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  border: 1px solid var(--rule);
+  background: var(--sidebar);
+  border-radius: 3px;
+}
+.organizer-bulk-selection { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.organizer-bulk-selection .caption { margin: 0; color: var(--ink); }
+.organizer-select-all { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; }
+.organizer-bulk select { max-width: min(100%, 238px); }
+.organizer-table { min-width: 425px; }
+.organizer-table th:first-child, .organizer-table td:first-child { min-width: 42px; width: 42px; padding-inline: 5px; }
+.organizer-table th:last-child { width: 62px; }
+.organizer-table td:nth-child(2) { min-width: 145px; white-space: normal; overflow-wrap: anywhere; }
+.organizer-table td:nth-child(3) { white-space: normal; overflow-wrap: anywhere; }
+.organizer-row-toggle { min-height: 34px; display: grid; place-items: center; }
+@media (max-width: 520px) {
+  .sidebar nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+  .sidebar .nav-link { min-width: 0; min-height: 44px; padding: 6px 3px; flex-direction: column; justify-content: center; gap: 3px; font-size: .79rem; }
+  .sidebar .nav-count { display: none; }
+  .organizer-tabs button { flex: 1; padding-inline: 8px; }
+  .organizer-bulk .organizer-actions > select { flex-basis: 100%; max-width: 100%; }
+  .organizer-bulk .organizer-actions > .button { flex-grow: 1; }
+  .organizer-table { min-width: 0; table-layout: fixed; }
+  .organizer-table th:last-child { width: 51px; }
+  .organizer-table th, .organizer-table td { padding-inline: 6px; }
+  .organizer-table td:nth-child(2) { min-width: 0; }
+  .organizer-table td:nth-child(3) select { width: 100%; min-width: 0; }
+}

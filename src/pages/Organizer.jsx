@@ -1,116 +1,25 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { api } from '../api/index.js';
-import { formatSize } from '../api/model.js';
-import { EmptyState, Icon, Skeleton, Status } from '../components/ui.jsx';
+import { Skeleton } from '../components/ui.jsx';
 import ConfirmAction from '../components/ConfirmAction.jsx';
-import OrganizerChecklist, { checklistStatus, organizerFileLabel } from './OrganizerChecklist.jsx';
+import OrganizerChecklist, { checklistStatus } from './OrganizerChecklist.jsx';
 import OrganizerExports from './OrganizerExports.jsx';
 import OrganizerPreview from './OrganizerPreview.jsx';
+import OrganizerFiles from './OrganizerFiles.jsx';
 
-const temporaryFile = name => /^(?:~\$|\.DS_Store$|Thumbs\.db$)|\.(?:tmp|temp|part|swp)$/i.test(name);
-
-function FileReview({ files, review, setReview, selected, onPreview }) {
-  const seen = new Map();
-  for (const file of files) {
-    if (file.sha256) seen.set(file.sha256, [...(seen.get(file.sha256) || []), file]);
-  }
-  const duplicateGroups = [...seen.values()].filter(group => group.length > 1);
-  const folders = [...new Set([...review.folders, ...files.map(file => file.folder).filter(Boolean),
-    ...Object.values(review.files).map(decision => decision.folder).filter(Boolean)])].sort();
-  const [folder, setFolder] = useState('');
-
-  function changeFile(id, patch) {
-    setReview(current => ({ ...current, files: {
-      ...current.files, [id]: { included: false, ...current.files[id], ...patch },
-    } }));
-  }
-
-  function includeReady() {
-    setReview(current => {
-      const decisions = { ...current.files };
-      for (const file of files) {
-        if (file.status === 'done' && !temporaryFile(file.name) && !decisions[file.id]) {
-          decisions[file.id] = { included: true, folder: null };
-        }
-      }
-      return { ...current, files: decisions };
-    });
-  }
-
-  function keepOnly(file, group) {
-    setReview(current => {
-      const decisions = { ...current.files };
-      for (const copy of group) {
-        decisions[copy.id] = { ...decisions[copy.id], included: copy.id === file.id };
-      }
-      return { ...current, files: decisions };
-    });
-  }
-
-  return <section className="organizer-section" aria-labelledby="batch-files-title">
-    <div className="organizer-section-heading">
-      <div><h2 id="batch-files-title">Batch files</h2><p className="caption">Select a name to preview it. Choose a folder and include the files you want in the ZIP.</p></div>
-      <button type="button" className="button button-small" onClick={includeReady}>Include ready files</button>
-    </div>
-    <form className="organizer-folder-form" onSubmit={event => {
-      event.preventDefault();
-      const name = folder.trim();
-      if (!name) return;
-      if (!folders.includes(name)) setReview(current => ({ ...current, folders: [...current.folders, name] }));
-      setFolder('');
-    }}>
-      <label htmlFor="new-folder">New folder</label>
-      <input id="new-folder" value={folder} placeholder="Folder name" maxLength={100} onChange={event => setFolder(event.target.value)} />
-      <button className="button button-small" disabled={!folder.trim() || review.folders.length >= 50}>Add folder</button>
-    </form>
-    {duplicateGroups.length > 0 && <p className="caption organizer-duplicate-count">
-      {duplicateGroups.length} {duplicateGroups.length === 1 ? 'group has' : 'groups have'} identical copies. Use <strong>Keep only this copy</strong> to choose one.
-    </p>}
-    <div className="table-scroll">
-      <table className="file-table organizer-table" aria-label="Batch files and destinations">
-        <thead><tr><th scope="col">File</th><th scope="col">Destination</th><th scope="col">In ZIP</th></tr></thead>
-        <tbody>{files.map(file => {
-          const decision = review.files[file.id];
-          const group = seen.get(file.sha256);
-          const temporary = temporaryFile(file.name);
-          const title = organizerFileLabel(file, files);
-          return <tr key={file.id} className={selected === file.id ? 'organizer-selected' : undefined}>
-            <td>
-              <button className="file-name organizer-file-name" onClick={() => onPreview(file.id)}
-                aria-controls="organizer-preview" aria-pressed={selected === file.id}>
-                <span className="file-glyph"><Icon name="files" size={16} /></span><span>{title}</span>
-              </button>
-              <div className="organizer-file-meta"><Status status={file.status} /><span className="mono">{formatSize(file.size)}</span></div>
-              {temporary && <p className="caption">Temporary file. Consider leaving it out.</p>}
-              {group?.length > 1 && <button className="inline-button" disabled={file.status !== 'done'}
-                onClick={() => keepOnly(file, group)}>Keep only this copy</button>}
-            </td>
-            <td>
-              <select aria-label={`Folder for ${title}`} value={decision?.folder || ''} disabled={file.status !== 'done'}
-                onChange={event => changeFile(file.id, { folder: event.target.value || null })}>
-                <option value="">{file.folder || 'Pending'}</option>
-                {folders.map(name => <option key={name}>{name}</option>)}
-              </select>
-              <p className="caption">{file.reason}</p>
-            </td>
-            <td><label className="organizer-include">
-              <input type="checkbox" checked={decision?.included ?? false} disabled={file.status !== 'done'}
-                onChange={event => changeFile(file.id, { included: event.target.checked })} />
-              <span className="sr-only">Include {title} in ZIP</span>
-            </label></td>
-          </tr>;
-        })}</tbody>
-      </table>
-    </div>
-    {files.length === 0 && <EmptyState title="No files in this batch">Choose another batch from Organizer.</EmptyState>}
-  </section>;
-}
+const stages = [
+  ['files', 'Files'],
+  ['checklist', 'Checklist'],
+  ['export', 'ZIP export'],
+];
 
 export default function Organizer({ batchId }) {
   const workspace = useSyncExternalStore(api.subscribe, api.getSnapshot);
   const [batch, setBatch] = useState(null);
   const [draft, setDraft] = useState(null);
   const [selected, setSelected] = useState(null);
+  const [activeStage, setActiveStage] = useState('files');
+  const tabs = useRef(null);
   const [restore, setRestore] = useState(null);
   const [working, setWorking] = useState(true);
   const [fileMutating, setFileMutating] = useState(false);
@@ -122,7 +31,7 @@ export default function Organizer({ batchId }) {
     api.getBatchOrganizer(batchId).then(result => {
       if (!current) return;
       setBatch(result);
-      setDraft(previous => previous ?? result.review);
+      setDraft(result.review);
       setMessage('');
     }).catch(error => {
       if (current) setMessage(error.message);
@@ -134,8 +43,26 @@ export default function Organizer({ batchId }) {
 
   function reload() {
     setWorking(true);
-    setDraft(null);
     setRefresh(count => count + 1);
+  }
+
+  function openStage(stage, focus = false) {
+    setActiveStage(stage);
+    if (focus) tabs.current?.querySelector(`#organizer-tab-${stage}`)?.focus();
+  }
+
+  function navigateStages(event) {
+    const current = stages.findIndex(([id]) => id === activeStage);
+    const indices = {
+      ArrowRight: (current + 1) % stages.length,
+      ArrowLeft: (current + stages.length - 1) % stages.length,
+      Home: 0,
+      End: stages.length - 1,
+    };
+    const next = indices[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    openStage(stages[next][0], true);
   }
 
   function preview(id) {
@@ -177,16 +104,15 @@ export default function Organizer({ batchId }) {
   const file = files.find(row => row.id === selected);
   const dirty = Boolean(draft && draft !== batch?.review);
   useEffect(() => {
-    if (dirty || working || fileMutating || !batch) return;
+    if (dirty || working || fileMutating || message || !batch) return;
     const settled = new Set(workspace.files.filter(row =>
       row.batchId === batchId && ['done', 'failed'].includes(row.status)
     ).map(row => row.id));
     if (batch.files.some(row => !['done', 'failed'].includes(row.status) && settled.has(row.id))) {
       setWorking(true);
-      setDraft(null);
       setRefresh(count => count + 1);
     }
-  }, [batch, batchId, dirty, working, fileMutating, workspace.files]);
+  }, [batch, batchId, dirty, working, fileMutating, message, workspace.files]);
   const included = files.filter(row => row.status === 'done' && draft?.files[row.id]?.included);
   const statusFor = item => checklistStatus(item, files.find(row => row.id === item.fileId), draft.files[item.fileId]);
   const complete = draft?.checklist.filter(item => statusFor(item) === 'Complete').length ?? 0;
@@ -211,24 +137,43 @@ export default function Organizer({ batchId }) {
         <span><strong className="mono">{complete}/{draft.checklist.length}</strong> checklist complete</span>
         <span className="muted" role="status">{working || fileMutating ? 'Updating batch…' : dirty ? 'Unsaved changes' : 'Review saved'}</span>
       </div>
-      <div className="organizer-layout">
-        <fieldset className="organizer-edit" disabled={working || fileMutating} aria-label="Edit batch review">
-          <FileReview files={files} review={draft} setReview={setDraft} selected={selected} onPreview={preview} />
+      <div className="organizer-tabs" ref={tabs} role="tablist" aria-label="Batch review steps" onKeyDown={navigateStages}>
+        {stages.map(([id, label]) => <button key={id} type="button" role="tab" id={`organizer-tab-${id}`}
+          aria-controls={`organizer-panel-${id}`} aria-selected={activeStage === id} tabIndex={activeStage === id ? 0 : -1}
+          onClick={() => openStage(id)}>{label}</button>)}
+      </div>
+      <section id="organizer-panel-files" className="organizer-stage" role="tabpanel" aria-labelledby="organizer-tab-files"
+        hidden={activeStage !== 'files'} tabIndex={0}>
+        <div className="organizer-layout">
+          <fieldset className="organizer-edit" disabled={working || fileMutating} aria-label="Edit batch files">
+            <OrganizerFiles files={files} review={draft} setReview={setDraft} previewId={selected} onPreview={preview} />
+            {batch.removed?.length > 0 && <details className="organizer-section organizer-removed">
+              <summary>Removed files ({batch.removed.length})</summary>
+              <ul>{batch.removed.map(row => <li key={row.id}>{row.name}
+                <button className="button button-small" disabled={dirty} onClick={() => setRestore(row)}>Restore</button>
+              </li>)}</ul>
+            </details>}
+          </fieldset>
+          <OrganizerPreview key={selected ?? 'empty'} batchId={batchId} file={file} disabled={dirty || working}
+            closeDisabled={fileMutating} onMutation={setFileMutating}
+            onClose={() => setSelected(null)} onChange={id => { setSelected(id); reload(); }} />
+        </div>
+      </section>
+      <section id="organizer-panel-checklist" className="organizer-stage" role="tabpanel" aria-labelledby="organizer-tab-checklist"
+        hidden={activeStage !== 'checklist'} tabIndex={0}>
+        <fieldset className="organizer-edit" disabled={working || fileMutating} aria-label="Edit checklist">
           <OrganizerChecklist review={draft} files={files} suggestions={batch.checklist}
             update={transform => setDraft(current => ({ ...current, checklist: transform(current.checklist) }))} />
-          <OrganizerExports batchId={batchId} revision={batch.review.revision} included={included.length}
-            bytes={included.reduce((total, row) => total + row.size, 0)} missing={missing} dirty={dirty} />
-          {batch.removed?.length > 0 && <details className="organizer-section organizer-removed">
-            <summary>Removed files ({batch.removed.length})</summary>
-            <ul>{batch.removed.map(row => <li key={row.id}>{row.name}
-              <button className="button button-small" disabled={dirty} onClick={() => setRestore(row)}>Restore</button>
-            </li>)}</ul>
-          </details>}
         </fieldset>
-        <OrganizerPreview key={selected ?? 'empty'} batchId={batchId} file={file} disabled={dirty || working} closeDisabled={fileMutating}
-          onMutation={setFileMutating}
-          onClose={() => setSelected(null)} onChange={id => { setSelected(id); reload(); }} />
-      </div>
+      </section>
+      <section id="organizer-panel-export" className="organizer-stage" role="tabpanel" aria-labelledby="organizer-tab-export"
+        hidden={activeStage !== 'export'} tabIndex={0}>
+        <fieldset className="organizer-edit" disabled={working || fileMutating} aria-label="Build and download ZIP">
+          <OrganizerExports batchId={batchId} revision={batch.review.revision} included={included.length}
+            bytes={included.reduce((total, row) => total + row.size, 0)} missing={missing} dirty={dirty}
+            onEditFiles={() => openStage('files', true)} />
+        </fieldset>
+      </section>
     </>}
     {restore && <ConfirmAction title="Restore file?" detail={`${restore.name} will return to the batch.`}
       label="Restore file" onCancel={() => setRestore(null)} onConfirm={recover} />}
