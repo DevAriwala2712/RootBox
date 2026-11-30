@@ -194,3 +194,20 @@ progress::-moz-progress-bar { background: var(--accent); }
 .confirm-action::backdrop { background: rgb(52 54 49 / 35%); }
 .confirm-action h2 { font-size: 1.14rem; margin-top: 0; }
 .confirm-action p { overflow-wrap: anywhere; }
+
+.selection-export { margin-top: 16px; padding: 14px 0; border-block: 1px solid var(--rule); }
+.selection-heading, .selection-list li { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.selection-heading { justify-content: space-between; }
+.selection-heading h2 { margin: 0; font-size: 1rem; }
+.selection-heading p, .selection-review p { margin: 3px 0; font-size: .82rem; }
+.selection-list { list-style: none; padding: 0; margin: 0; }
+.selection-list li { padding: 6px 0; font-size: .82rem; overflow-wrap: anywhere; }
+.selection-list li + li { border-top: 1px solid var(--rule); }
+.selection-list button { margin-left: auto; }
+.selection-list small { display: block; }
+.selection-review, .selection-history { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.selection-history h3 { font-size: .78rem; font-weight: 600; margin: 0; }
+.selection-history summary { cursor: pointer; font-size: .78rem; width: fit-content; padding: 4px 0; }
+.selection-status { text-transform: capitalize; }
+.selection-job time, .selection-path, .selection-list small { font-family: 'IBM Plex Mono', monospace; font-size: .73rem; }
+.results-table input[type="checkbox"] { display: block; margin: auto; width: 16px; height: 16px; accent-color: var(--accent); }

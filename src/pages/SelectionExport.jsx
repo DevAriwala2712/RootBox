@@ -65,15 +65,25 @@ export default function SelectionExport({ files, remove }) {
     } catch (failure) { setError(failure.message); }
   }
 
-  return <section className="organizer-section" aria-label="Cross-batch ZIP">
-    <h2>Export selected files</h2>
-    <p>Select files from any batch, then review them together.</p>
+  function jobRow(job) {
+    return <li key={job.id} className="selection-job">
+      <time dateTime={job.createdAt}>{new Date(job.createdAt).toLocaleString()}</time>
+      <span className="selection-status">{job.status}</span>
+      {job.error && <span role="alert">{job.error}</span>}
+      {job.status === 'ready' && <button className="button button-small" onClick={() => download(job.id)}>Download ZIP</button>}
+    </li>;
+  }
+
+  return <section className="selection-export" aria-label="Cross-batch ZIP">
+    <div className="selection-heading"><div><h2>Export selected files</h2>
+    <p>Select files from any batch, then review them together.</p></div>
     <button className="button" aria-expanded={open} onClick={() => setOpen(!open)}>
       {open ? 'Close review' : 'Review selection'} ({files.length})
-    </button>
-    {open && <div><p>{files.length} selected · {formatSize(bytes)}</p>
-      <ul>{files.map((file, i) => <li key={file.id}>
-        <strong>{file.name}</strong> · Batch {file.batchId} {current && <> · {preview.paths[i]}</>}
+    </button></div>
+    {open && <div className="selection-review"><p>{files.length} selected · {formatSize(bytes)}</p>
+      <ul className="selection-list">{files.map((file, i) => <li key={file.id}>
+        <div><strong>{file.name}</strong><small title={file.batchId}>Batch {file.batchId?.slice(0, 8)}</small></div>
+        {current && <span className="selection-path">{preview.paths[i]}</span>}
         {' '}<button className="inline-button" onClick={() => remove(file)}>Remove</button>
       </li>)}</ul>
       {!eligible && <p>Select 1 to 300 files totaling up to 100 MB.</p>}
@@ -82,9 +92,12 @@ export default function SelectionExport({ files, remove }) {
       </button>
     </div>}
     {(error || historyError) && <p role="alert">{error || historyError}</p>}
-    {jobs.length > 0 && <ul aria-label="Recent selection exports">{jobs.map(job => <li key={job.id}>
-      {new Date(job.createdAt).toLocaleString()} · {job.status} {job.error}
-      {job.status === 'ready' && <button className="button button-small" onClick={() => download(job.id)}>Download ZIP</button>}
-    </li>)}</ul>}
+    {jobs.length > 0 && <div className="selection-history">
+      <h3>Latest export</h3>
+      <ul className="selection-list">{jobRow(jobs[0])}</ul>
+      {jobs.length > 1 && <details><summary>Earlier exports ({jobs.length - 1})</summary>
+        <ul className="selection-list">{jobs.slice(1).map(jobRow)}</ul>
+      </details>}
+    </div>}
   </section>;
 }
