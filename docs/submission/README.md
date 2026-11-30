@@ -1,5 +1,7 @@
 # UCS531 evaluation submission
 
+[Open the hosted workspace](https://main.d2itl3lzg3o04b.amplifyapp.com/) with a provisioned Rootbox account, or watch the [recorded walkthrough](03-Hosted-demo.mp4?raw=true).
+
 | Deliverable | File |
 | --- | --- |
 | Project proposal | [Problem statement and objectives](01-Project-proposal.pdf) |

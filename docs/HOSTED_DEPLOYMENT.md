@@ -1,5 +1,7 @@
 # Rootbox hosted deployment
 
+[Open the deployed workspace](https://main.d2itl3lzg3o04b.amplifyapp.com/). Sign-in requires a provisioned Cognito account.
+
 The Terraform configuration in `infra/hosted` creates a dedicated deployment in AWS Mumbai. Amplify Hosting publishes the React bundle. API Gateway terminates HTTPS and reaches the internal load balancer over a VPC link. The API and workers run as separate ECS Fargate services and connect over TLS to private RDS PostgreSQL. S3 raw-object events feed SQS, while workers claim ZIP export jobs from PostgreSQL. Cognito issues access tokens to the browser using authorization code with PKCE. The cluster publishes Container Insights metrics for worker scaling.
 
 The deployment expects a default VPC with two default subnets in separate Availability Zones. Fargate tasks use public IPv4 for outbound HTTPS to AWS services, with inbound traffic limited to the internal load balancer security group. The database has no public address. Benchmark with a dedicated deployment, corpus, and synthetic accounts.

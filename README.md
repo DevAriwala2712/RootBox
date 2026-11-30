@@ -6,6 +6,8 @@ Rootbox accepts mixed batches, processes files in the background, and makes extr
 
 [Live workspace](https://main.d2itl3lzg3o04b.amplifyapp.com/) · [Organizer recording](docs/submission/03-Organizer-live.mp4?raw=true) · [Hosted demo steps](#try-the-hosted-organizer) · [Historical ingestion recording](docs/submission/03-Hosted-demo.mp4?raw=true) · [Evaluation submission](docs/submission/README.md)
 
+The deployed workspace requires a provisioned Rootbox account. The recording is available without signing in.
+
 ![Hosted Rootbox Organizer with the workspace sidebar, batch file review, and file preview](docs/submission/evidence/organizer-live.jpg)
 
 ## Try the hosted Organizer
@@ -85,7 +87,7 @@ The baseline used live S3 and SQS with the API, worker, and PostgreSQL running o
 
 </details>
 
-## Project files
+## Submission and documentation
 
 | Deliverable | Open |
 | --- | --- |
@@ -93,6 +95,7 @@ The baseline used live S3 and SQS with the API, worker, and PostgreSQL running o
 | System diagram | [Architecture PDF](docs/submission/02-System-architecture.pdf) |
 | Cloud demonstration | [Current hosted Organizer steps](#try-the-hosted-organizer) · [Deployment walkthrough](docs/submission/03-Cloud-deployment-demo.pdf) · [Historical ingestion recording](docs/submission/03-Hosted-demo.mp4?raw=true) |
 | Report and historical presentation | [Five-page report](docs/submission/05-Project-report.pdf) · [Presentation PDF](docs/submission/06-Evaluation-presentation.pdf) · [Editable PowerPoint](docs/submission/06-Evaluation-presentation.pptx) |
+| Project plans | [Semester release scope](docs/ROADMAP.md) · [Original semester plan](docs/PROJECT_PLAN.md) |
 
 ## Run Rootbox
 
