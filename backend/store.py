@@ -64,13 +64,13 @@ class FileStore:
         with self.connect() as conn:
             if cursor is None:
                 return conn.execute(
-                    """SELECT id, name, size, created_at, uploaded_at, status, detected_type, tags, preview_key,
+                    """SELECT id, batch_id, name, size, created_at, uploaded_at, status, detected_type, tags, preview_key,
                         processing_note, processing_error, attempts, extracted_metadata, '' AS extracted_text
                         FROM files WHERE owner_id = %s ORDER BY created_at DESC, id DESC LIMIT %s""",
                     (owner, limit),
                 ).fetchall()
             return conn.execute(
-                """SELECT f.id, f.name, f.size, f.created_at, f.uploaded_at, f.status, f.detected_type,
+                """SELECT f.id, f.batch_id, f.name, f.size, f.created_at, f.uploaded_at, f.status, f.detected_type,
                     f.tags, f.preview_key, f.processing_note, f.processing_error, f.attempts,
                     f.extracted_metadata, '' AS extracted_text
                 FROM files f JOIN files c ON c.id = %s AND c.owner_id = f.owner_id
@@ -78,6 +78,17 @@ class FileStore:
                 ORDER BY f.created_at DESC, f.id DESC LIMIT %s""",
                 (cursor, owner, limit),
             ).fetchall()
+
+    def organizer_batch(self, owner, batch_id):
+        with self.connect() as conn:
+            rows = conn.execute(
+                """SELECT f.id, f.name, f.status, f.extracted_text
+                FROM upload_batches b LEFT JOIN files f ON f.batch_id = b.id AND f.owner_id = b.owner_id
+                WHERE b.id = %s AND b.owner_id = %s
+                ORDER BY f.created_at, f.id""",
+                (batch_id, owner),
+            ).fetchall()
+        return [row for row in rows if row["id"] is not None] if rows else None
 
     def claim(self, key, size):
         attempt = uuid4()

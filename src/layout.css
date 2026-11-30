@@ -134,3 +134,8 @@ progress::-moz-progress-bar { background: var(--accent); }
   .legal-page { padding-left: 0; padding-right: 0; }
   .legal-page section p { padding-left: 0; }
 }
+
+.batch-organizer-link { margin: 5px 0 0 26px; white-space: nowrap; }
+.organizer-table td:first-child { min-width: 150px; }
+.organizer-table td:first-child, .organizer-table td:last-child { white-space: normal; overflow-wrap: anywhere; }
+.organizer-table th:nth-child(3) { min-width: 112px; }

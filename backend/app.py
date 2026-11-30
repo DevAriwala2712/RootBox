@@ -14,6 +14,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
 from .auth import CognitoToken, StaticToken, unauthorized
+from .organizer import suggest_folder
 from .storage import ObjectStore
 from .store import FileStore
 
@@ -33,6 +34,7 @@ class UploadBatch(BaseModel):
 def present(row):
     return {
         "id": str(row["id"]), "name": row["name"], "size": row["size"],
+        **({"batchId": str(row["batch_id"])} if row.get("batch_id") else {}),
         "status": row["status"], "type": row["detected_type"],
         "tags": row["tags"], "text": row["extracted_text"],
         **({"searchExcerpt": row["search_excerpt"]} if row.get("search_excerpt") else {}),
@@ -44,7 +46,7 @@ def present(row):
     }
 
 
-def create_app(store, objects, verify_token, origins=()):
+def create_app(store, objects, verify_token, origins=(), *, organizer_enabled=False, organizer_preview_owner=None):
     app = FastAPI(title="Rootbox API")
     app.add_middleware(
         CORSMiddleware, allow_origins=list(origins),
@@ -56,6 +58,11 @@ def create_app(store, objects, verify_token, origins=()):
         if credentials is None:
             raise unauthorized()
         return verify_token(credentials.credentials)
+
+    def can_organize(user):
+        if organizer_preview_owner:
+            return user == organizer_preview_owner
+        return organizer_enabled
 
     async def unavailable(_request: Request, exc: Exception):
         logger.warning("Rootbox dependency failed: %s", type(exc).__name__)
@@ -164,7 +171,30 @@ def create_app(store, objects, verify_token, origins=()):
     def list_files(cursor: UUID | None = None, limit: int = Query(50, ge=1, le=100), user: str = Depends(owner)):
         rows = store.list(user, limit + 1, cursor)
         next_cursor = str(rows[limit - 1]["id"]) if len(rows) > limit else None
-        return {"files": [present(row) for row in rows[:limit]], "nextCursor": next_cursor}
+        return {
+            "files": [present(row) for row in rows[:limit]], "nextCursor": next_cursor,
+            **({"features": {"organizer": True}} if can_organize(user) else {}),
+        }
+
+    @app.get("/v1/batches/{batch_id}/organizer")
+    def batch_organizer(batch_id: UUID, user: str = Depends(owner)):
+        rows = store.organizer_batch(user, batch_id) if can_organize(user) else None
+        if rows is None:
+            raise HTTPException(404, "Batch not found.")
+        files = []
+        for row in rows:
+            folder = keyword = None
+            if row["status"] == "done":
+                folder, keyword, reason = suggest_folder(row["name"], row["extracted_text"])
+            elif row["status"] == "failed":
+                reason = "Processing failed. Retry the file from Upload."
+            else:
+                reason = "A suggestion will be available after processing."
+            files.append({
+                "id": str(row["id"]), "name": row["name"], "status": row["status"],
+                "folder": folder, "keyword": keyword, "reason": reason,
+            })
+        return {"batchId": str(batch_id), "files": files}
 
     return app
 
@@ -185,4 +215,6 @@ def app_from_env():
         FileStore(os.environ["ROOTBOX_DATABASE_URL"]),
         ObjectStore(client, os.environ["ROOTBOX_BUCKET"]), verify,
         [origin.strip() for origin in origins.split(",") if origin.strip()],
+        organizer_enabled=not issuer and os.getenv("ROOTBOX_ENABLE_ORGANIZER") == "1",
+        organizer_preview_owner=os.getenv("ROOTBOX_ORGANIZER_PREVIEW_OWNER"),
     )

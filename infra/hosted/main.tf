@@ -24,6 +24,12 @@ variable "database_password" {
   ephemeral = true
 }
 
+variable "organizer_preview_owner" {
+  type        = string
+  description = "Cognito issuer and subject for the single hosted organizer preview account."
+  default     = ""
+}
+
 provider "aws" {
   region = var.region
   default_tags {
@@ -369,6 +375,7 @@ module "services" {
   cognito_issuer            = "https://cognito-idp.${var.region}.amazonaws.com/${aws_cognito_user_pool.users.id}"
   cognito_client_id         = aws_cognito_user_pool_client.browser.id
   frontend_origin           = local.web_origin
+  organizer_preview_owner   = var.organizer_preview_owner
   run_migrations_on_start   = true
   reclaim_duplicates        = true
 }

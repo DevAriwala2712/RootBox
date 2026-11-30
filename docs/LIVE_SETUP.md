@@ -35,6 +35,12 @@ uvicorn backend.app:app_from_env --factory --host 127.0.0.1 --port 8000
 
 With the same settings, start `python -m backend.worker` and `npm run dev` in separate terminals. Run `python3 scripts/check_live_pipeline.py --api http://127.0.0.1:8000` with the development access token already set in its environment. The script checks that AWS accepts the file and that the worker saves classified text.
 
+## Try the batch organizer with trusted files
+
+Set `ROOTBOX_ENABLE_ORGANIZER=1` in the local API environment and restart the API. Upload a test batch and select **Organize batch** next to any completed file. The table shows every file in that batch, its processing status, and the reason for each folder suggestion. Select **Refresh suggestions** if files are still processing. Try `receipt.txt` and a second file containing both `invoice` and `contract`.
+
+Keep the organizer disabled on public deployments until malware scanning is in place.
+
 ## Create S3 and SQS from Terraform when needed
 
 The `infra/ingestion` configuration is for a fresh, dedicated bucket and queues. It creates a private bucket, upload CORS, a standard queue, a dead-letter queue, and a bucket notification confined to `raw/`. Use the settings for your approved account and service region when reviewing the plan.
