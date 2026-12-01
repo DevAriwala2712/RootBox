@@ -188,6 +188,27 @@ class FileStore:
                 (owner, owner),
             ).fetchall()
 
+    def selected_files(self, conn, owner, ids):
+        return conn.execute(
+            """SELECT f.id, f.name, f.size, f.content_sha256, f.extracted_text,
+                      COALESCE(blob.object_key, f.object_key) AS download_key,
+                      batch.organizer_review->'files'->(f.id::text)->>'folder' AS folder
+               FROM unnest(%s::uuid[]) WITH ORDINALITY AS picked(id, position)
+               JOIN files f ON f.id = picked.id
+               JOIN upload_batches batch ON batch.id = f.batch_id AND batch.owner_id = f.owner_id
+               LEFT JOIN content_blobs blob ON blob.owner_id = f.owner_id AND blob.sha256 = f.content_sha256
+               WHERE f.owner_id = %s AND f.removed_at IS NULL AND f.status = 'done'
+               ORDER BY picked.position""", (ids, owner),
+        ).fetchall()
+
+    def queue_selection(self, conn, owner, request_id, ids, entries):
+        return conn.execute(
+            """INSERT INTO batch_exports (id, owner_id, request_id, selected_ids, snapshot)
+               VALUES (%s, %s, %s, %s, %s)
+               ON CONFLICT (owner_id, request_id) DO UPDATE SET request_id = EXCLUDED.request_id
+               RETURNING *""", (uuid4(), owner, request_id, ids, Jsonb(entries)),
+        ).fetchone()
+
     def queue_export(self, conn, owner, batch_id, entries):
         return conn.execute(
             """INSERT INTO batch_exports (id, batch_id, owner_id, snapshot)
@@ -199,7 +220,7 @@ class FileStore:
         with self.connect() as conn:
             return conn.execute(
                 """SELECT id, status, error, object_key, created_at, expires_at FROM batch_exports
-                WHERE owner_id = %s AND batch_id = %s AND expires_at > now()
+                WHERE owner_id = %s AND batch_id IS NOT DISTINCT FROM %s::uuid AND expires_at > now()
                   AND (%s::uuid IS NULL OR id = %s)
                 ORDER BY created_at DESC, id DESC LIMIT 10""",
                 (owner, batch_id, export_id, export_id),
@@ -362,7 +383,7 @@ class FileStore:
                 sql.SQL(condition) if isinstance(condition, str) else condition for condition in conditions
             )
             return conn.execute(
-                sql.SQL("""SELECT f.id, f.name, f.size, f.created_at, f.uploaded_at, f.status,
+                sql.SQL("""SELECT f.id, f.batch_id, f.name, f.size, f.created_at, f.uploaded_at, f.status,
                     f.detected_type, f.tags, f.preview_key, f.processing_note, f.processing_error,
                     f.attempts, f.extracted_metadata, ''::text AS extracted_text,
                     CASE WHEN hit.pos > 0 THEN

@@ -182,3 +182,51 @@ def test_organizer_file_actions_are_owner_only_and_recoverable(service):
     assert client.get("/v1/library", headers=headers).json()["files"] == []
     assert client.post(base + "/restore", headers=headers).status_code == 200
     assert client.get(f"/v1/files/{file_id}", headers=headers).json()["name"] == "new-file.txt"
+
+
+def test_selection_zip_across_batches(service):
+    from io import BytesIO
+    from urllib.parse import urlparse
+    from uuid import uuid4
+    from zipfile import ZipFile
+
+    disabled, headers, s3, store, owner = service
+    objects = ObjectStore(s3, "rootbox-tests")
+    client = TestClient(create_app(store, objects, StaticToken(owner, owner), organizer_enabled=True))
+    other = TestClient(create_app(store, objects, StaticToken(owner, "other"), organizer_enabled=True))
+    worker = create_worker(s3, store)
+    path = "/v1/selection-exports"
+    ids = []
+    for data in [b"invoice one", b"invoice two"]:
+        batch = client.post("/v1/uploads", headers=headers, json={"files": [
+            {"name": "notes.txt", "size": len(data)}, {"name": "extra.txt", "size": 1},
+        ]}).json()
+        for item in batch["uploads"]:
+            file_id = item["file"]["id"]
+            row = store.get(owner, file_id)
+            s3.put_object(Bucket=objects.bucket, Key=row["object_key"], Body=data if item["index"] == 0 else data[-1:])
+            if item["index"] == 0:
+                ids.append(file_id)
+    for _ in range(12):
+        if not worker.run_once(wait=0):
+            break
+    body = {"ids": ids, "requestId": str(uuid4())}
+    expected = ["Finance/notes.txt", "Finance/notes (2).txt"]
+    assert client.post(path + "/preview", headers=headers, json=body).json()["paths"] == expected
+    assert other.post(path, headers=headers, json=body).status_code == 404
+    assert disabled.post(path, headers=headers, json=body).status_code == 404
+    assert client.post(path, headers=headers, json=dict(body, ids=[ids[0], ids[0]])).status_code == 422
+    job = client.post(path, headers=headers, json=body).json()
+    assert job["status"] == "queued"
+    assert client.post(path, headers=headers, json=body).json()["id"] == job["id"]
+    assert client.post(path, headers=headers, json=dict(body, ids=ids[::-1])).status_code == 409
+    worker.run_once(wait=0)
+    job_path = path + "/" + job["id"]
+    assert other.get(job_path, headers=headers).status_code == 404
+    assert other.get(path, headers=headers).json()["exports"] == []
+    ready = client.get(job_path, headers=headers).json()
+    assert ready["status"] == "ready"
+    key = urlparse(ready["downloadUrl"]).path.lstrip("/")
+    with ZipFile(BytesIO(s3.get_object(Bucket=objects.bucket, Key=key)["Body"].read())) as archive:
+        assert archive.namelist() == expected
+        assert [archive.read(name) for name in expected] == [b"invoice one", b"invoice two"]

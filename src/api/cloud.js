@@ -227,6 +227,10 @@ export function createCloudApi(baseUrl, { cognito, browser = window } = {}) {
       });
       return transferUpload(upload, bytes, '/v1/uploads/' + upload.file.id + '/complete');
     },
+    previewSelection(ids) { return request('/v1/selection-exports/preview', { method: 'POST', body: { ids } }); },
+    buildSelection(ids, requestId) { return request('/v1/selection-exports', { method: 'POST', body: { ids, requestId } }); },
+    selectionHistory() { return request('/v1/selection-exports'); },
+    selectionJob(id) { return request('/v1/selection-exports/' + encodeURIComponent(id)); },
     getBatchExports(batchId) { return request('/v1/batches/' + encodeURIComponent(batchId) + '/exports'); },
     createBatchExport(batchId, body) {
       return request('/v1/batches/' + encodeURIComponent(batchId) + '/exports', { method: 'POST', body });

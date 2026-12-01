@@ -15,7 +15,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
 from .auth import CognitoToken, StaticToken, unauthorized
-from .exports import ExportError, snapshot_files
+from .exports import ExportError, snapshot_files, snapshot_selection
 from .organizer import suggest_folder
 from .review import OrganizerReview, checklist_status
 from .storage import ObjectStore
@@ -38,6 +38,14 @@ class UploadBatch(BaseModel):
 class ExportRequest(BaseModel):
     revision: int = Field(ge=0)
     allow_incomplete: bool = Field(default=False, alias="allowIncomplete")
+
+
+class Selection(BaseModel):
+    ids: list[UUID] = Field(min_length=1, max_length=300)
+
+
+class SelectionExport(Selection):
+    request_id: UUID = Field(alias="requestId")
 
 
 class RenameRequest(BaseModel):
@@ -318,6 +326,47 @@ def create_app(store, objects, verify_token, origins=(), *, organizer_enabled=Fa
             "createdAt": row["created_at"].isoformat(), "expiresAt": row["expires_at"].isoformat(),
             "downloadUrl": objects.download_url(row["object_key"], "rootbox-batch.zip") if row["object_key"] else None,
         }
+
+    def selection_snapshot(conn, user, ids):
+        if not can_organize(user):
+            raise HTTPException(404, "Export unavailable.")
+        if len(set(ids)) != len(ids):
+            raise HTTPException(422, "Select each file once.")
+        rows = store.selected_files(conn, user, ids)
+        if len(rows) != len(ids):
+            raise HTTPException(404, "One or more selected files are unavailable.")
+        try:
+            return snapshot_selection(rows, {str(row["id"]): row for row in rows})
+        except ExportError as exc:
+            raise HTTPException(409, str(exc)) from exc
+
+    @app.post("/v1/selection-exports/preview")
+    def preview_selection(body: Selection, user: str = Depends(owner)):
+        with store.connect() as conn:
+            entries = selection_snapshot(conn, user, body.ids)
+            return {"paths": [entry["path"] for entry in entries]}
+
+    @app.post("/v1/selection-exports", status_code=202)
+    def export_selection(body: SelectionExport, user: str = Depends(owner)):
+        with store.connect() as conn:
+            entries = selection_snapshot(conn, user, body.ids)
+            job = store.queue_selection(conn, user, body.request_id, body.ids, entries)
+            if job["selected_ids"] != body.ids:
+                raise HTTPException(409, "Request ID already used for another selection.")
+            return present_export(job)
+
+    @app.get("/v1/selection-exports")
+    def selection_exports(user: str = Depends(owner)):
+        if not can_organize(user):
+            raise HTTPException(404, "Export unavailable.")
+        return {"exports": [present_export(row) for row in store.exports(user, None)]}
+
+    @app.get("/v1/selection-exports/{export_id}")
+    def selection_export(export_id: UUID, user: str = Depends(owner)):
+        rows = store.exports(user, None, export_id) if can_organize(user) else []
+        if not rows:
+            raise HTTPException(404, "Export unavailable or expired.")
+        return present_export(rows[0])
 
     @app.post("/v1/batches/{batch_id}/exports", status_code=202)
     def create_export(batch_id: UUID, body: ExportRequest, user: str = Depends(owner)):
